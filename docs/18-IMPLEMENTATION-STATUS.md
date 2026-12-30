@@ -32,11 +32,11 @@ Rules:
 
 | Item | Status | Evidence |
 |---|---|---|
-| Hello World scaffold | COMPLETED | `App.tsx` renders on Expo web; `npx tsc --noEmit` passed on 2026-12-30 |
-| Repository application code | IN PROGRESS | Hello World screen only; map and GPS code do not exist |
-| Expo project | IN PROGRESS | Expo SDK 58 project files exist; no development build |
+| Hello World scaffold | COMPLETED | Replaced by the map spike screen |
+| Repository application code | IN PROGRESS | Map spike exists; downloads, search, and routing do not |
+| Expo project | IN PROGRESS | Android development build installed on emulator; no production build |
 | Documentation foundation | IN PROGRESS | `docs/` knowledge base created 2026-12-30; owner acceptance pending |
-| Phase 1 spike | NOT STARTED | No development build or measured package |
+| Phase 1 spike | TESTING | Emulator map render recorded; physical-device GNSS still required |
 | Production release | NOT STARTED | No release artifacts |
 
 ## 3. Documentation status
@@ -53,9 +53,9 @@ Documentation `COMPLETED` means the files were written. It does not mean the pro
 
 | Feature ID | Name | Status | Owner | Dependencies | Latest update | Evidence |
 |---|---|---|---|---|---|---|
-| FEAT-001 | Offline street map viewing | NOT STARTED | Mobile / Maps | Expo, MapLibre, local package | 2026-12-30 | None |
-| FEAT-002 | GPS positioning | NOT STARTED | GPS | Location permission, device APIs | 2026-12-30 | None |
-| FEAT-003 | Coordinate display | NOT STARTED | GPS / UI | FEAT-002 | 2026-12-30 | None |
+| FEAT-001 | Offline street map viewing | TESTING | Mobile / Maps | Expo, MapLibre, local package | 2026-12-30 | Emulator rendered local MBTiles and panned after airplane mode |
+| FEAT-002 | GPS positioning | TESTING | GPS | Location permission, device APIs | 2026-12-30 | Foreground permission works; emulator delivered last-known only |
+| FEAT-003 | Coordinate display | TESTING | GPS / UI | FEAT-002 | 2026-12-30 | Spike screen showed lat/lon, accuracy, and last-known label |
 | FEAT-004 | Live location tracking | NOT STARTED | GPS | FEAT-002 | 2026-12-30 | None |
 | FEAT-005 | Map downloading | NOT STARTED | Maps data | Catalog, storage, network | 2026-12-30 | None |
 | FEAT-006 | Offline search | NOT STARTED | Maps data / Database | Search index | 2026-12-30 | None |
@@ -72,12 +72,26 @@ Documentation `COMPLETED` means the files were written. It does not mean the pro
 | FEAT-017 | Journey recording | NOT STARTED | GPS / Database | FEAT-004 | 2026-12-30 | None |
 | FEAT-018 | Reverse geocoding | NOT STARTED | Search | Search index | 2026-12-30 | None |
 | FEAT-019 | Coordinate search | NOT STARTED | Search | Map camera | 2026-12-30 | None |
-| FEAT-020 | Offline and GPS status | NOT STARTED | UI | Package and location state | 2026-12-30 | None |
-| FEAT-021 | Map attribution | NOT STARTED | Maps / UI | License metadata | 2026-12-30 | None |
+| FEAT-020 | Offline and GPS status | IN PROGRESS | UI | Package and location state | 2026-12-30 | Spike shows package and location messages; full status UI is incomplete |
+| FEAT-021 | Map attribution | TESTING | Maps / UI | License metadata | 2026-12-30 | Spike screen shows `© OpenMapTiles © OpenStreetMap contributors` |
 | FEAT-022 | Region catalog | NOT STARTED | Maps data | Package metadata | 2026-12-30 | None |
 | FEAT-023 | Voice guidance | NOT STARTED | Navigation | FEAT-010 | 2026-12-30 | None |
 
-## 5. Hello World evidence
+## 5. Phase 1 spike evidence
+
+Recorded on 2026-12-30:
+
+- `npx tsc --noEmit` passed.
+- Planetiler 0.12.0 wrote `assets/packages/islamabad-streets.mbtiles` at 7,213,056 bytes, SHA-256 `1D6F46191B2CE4019C8D80D1D38F7E101631B2955BB1DC482889E9A27065F1EE`.
+- `npx expo run:android` built a debug development client and installed it on emulator `Medium_Phone_API_37.0`.
+- The emulator rendered local Islamabad streets, parks, water, and buildings from the bundled MBTiles file.
+- After airplane mode was enabled, the already loaded map still panned and showed attribution.
+- Show location requested foreground permission. The emulator then displayed `Lat 37.421998 · Lon -122.084000 · ±5 m · last known`.
+- A fresh emulator GNSS update was not observed. A physical Android device was not used.
+- Development-build JavaScript still loads from Metro, so a cold start in airplane mode was not proven.
+- Glyphs and street labels are not part of this spike style.
+
+## 6. Hello World evidence
 
 Recorded on 2026-12-30:
 
@@ -90,18 +104,18 @@ Recorded on 2026-12-30:
 - HeroUI Native is not installed.
 - MapLibre, GPS, and offline packages were not part of this check.
 
-## 6. Phase status
+## 7. Phase status
 
 | Phase | Status |
 |---|---|
 | Phase 0 Documentation and architecture | IN PROGRESS |
-| Phase 1 Offline map foundation | NOT STARTED |
+| Phase 1 Offline map foundation | IN PROGRESS |
 | Phase 2 Downloadable maps | NOT STARTED |
 | Phase 3 Location and search | NOT STARTED |
 | Phase 4 Navigation | NOT STARTED |
 | Phase 5 Advanced mapping | NOT STARTED |
 | Phase 6 Optimization and release | NOT STARTED |
 
-## 7. How to update this file
+## 8. How to update this file
 
 Update a row only when the change is real. Include date, new status, and evidence. If a feature is blocked, name the blocker. Do not copy hoped-for progress from a plan.

@@ -13,7 +13,7 @@ Related: [START HERE](00-START-HERE.md) · [Requirements](02-PRODUCT-REQUIREMENT
 - Phases are sequential where noted. Later phases may research in parallel, but they must not skip validation.
 - No phase is complete without evidence.
 - Documentation completion is not implementation completion.
-- Current phase: **Hello World scaffold complete**. Phase 1 map, GPS, and package work has not started. Phase 0 owner review is still open.
+- Current phase: **Phase 1 in progress**. Emulator map spike exists. Physical-device GNSS and airplane-mode acceptance are still open. Phase 0 owner review is still open.
 
 ## 2. Phase 0 — Documentation and architecture
 
@@ -47,19 +47,19 @@ Stale compatibility assumptions; unresolved imagery and routing licenses; treati
 
 ## 3. Phase 1 — Offline map foundation
 
-**Status:** NOT STARTED for the map and GPS spike. An Expo SDK 58 Hello World scaffold exists and is a prerequisite, not Phase 1 completion.
+**Status:** IN PROGRESS. An Android emulator development build rendered a local Islamabad package. Phase 1 is not complete without a physical-device GNSS check.
 
 ### Objectives
 Prove that an Expo development build can render a local Pakistan map package and show offline GPS coordinates on Android.
 
 ### Tasks
-- Expo project setup — Hello World Expo SDK 58 scaffold exists; development build is still required for maps
-- Development build setup
-- MapLibre integration
-- Initial map dataset generation
-- Offline map rendering
-- GPS positioning
-- Latitude and longitude display
+- Expo project setup — done for the SDK 58 spike
+- Development build setup — Android debug development build installed on emulator
+- MapLibre integration — local style and `mbtiles://` source rendered on emulator
+- Initial map dataset generation — Islamabad-area MBTiles generated; country package not generated
+- Offline map rendering — emulator pan worked after airplane mode was enabled on an already loaded session
+- GPS positioning — foreground permission path exists; emulator showed a labelled last-known coordinate only
+- Latitude and longitude display — shown on the spike screen
 
 ### Dependencies
 Phase 0 approval; physical Android device; legal OSM extract; tile generation environment.

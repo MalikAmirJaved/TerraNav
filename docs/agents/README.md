@@ -31,4 +31,4 @@ Role summary: [../22-AGENT-ROLE-DEFINITIONS.md](../22-AGENT-ROLE-DEFINITIONS.md)
 
 ## Current constraint
 
-A Hello World Expo scaffold exists. Agents assigned documentation-only work must not create additional source code, Expo projects, or configuration files. Map, GPS, and routing implementation is still not complete.
+A Phase 1 Android map spike exists. Agents assigned documentation-only work must not create additional source code, Expo projects, or configuration files. Downloads, search, routing, and physical-device GNSS proof are still incomplete.

@@ -3,7 +3,7 @@
 **Document ID:** DOC-12  
 **Audience:** Mobile developers, reviewers  
 **Last updated:** 2026-12-30  
-**Status:** Hello World scaffold exists. The full feature tree below is still planned.
+**Status:** Phase 1 spike folders exist. The full feature tree below is still planned.
 
 Related: [Architecture](05-SYSTEM-ARCHITECTURE.md) · [Technology](04-TECHNOLOGY-STACK.md) · [Contracts](20-API-AND-DATA-CONTRACTS.md) · [Agent rules](21-AGENT-OPERATING-RULES.md)
 
@@ -11,7 +11,7 @@ Related: [Architecture](05-SYSTEM-ARCHITECTURE.md) · [Technology](04-TECHNOLOGY
 
 ## 1. Purpose
 
-This document defines the planned React Native Expo project structure. The current repository has a Hello World scaffold (`App.tsx`, `index.ts`, `global.css`, `metro.config.js`). Feature folders have not been created.
+This document defines the planned React Native Expo project structure. The current spike uses `src/features/map-browse`, `src/services/map`, `src/services/location`, `src/services/packages`, and a locally generated `assets/packages/islamabad-streets.mbtiles`. That MBTiles file is gitignored and must be created with `npm run tiles:islamabad` before the map can load. Download, search, routing, and database folders have not been created.
 
 ## 2. Design principles
 
@@ -147,4 +147,4 @@ Proposed until implementation standards are accepted:
 
 ## 15. Implementation status of this layout
 
-The current Hello World scaffold is smaller than this full tree. It uses the Expo blank TypeScript layout: `index.ts` registers `App.tsx`. Feature folders are added as those features are built. Do not invent missing modules.
+The current spike is smaller than this full tree. `index.ts` still registers `App.tsx`. Remaining feature folders are added as those features are built. Do not invent missing modules.

@@ -39,18 +39,18 @@ Commercial online map products are useful when connected. They are a poor founda
 
 | Item | Current state |
 |---|---|
-| Project phase | Hello World Expo scaffold; Phase 1 map spike not started |
-| Repository contents | Documentation plus a Hello World Expo TypeScript app |
-| Application source code | `App.tsx` Hello World screen with Uniwind `className` |
-| Expo project | Initialized with Expo SDK 58 |
-| Map data packages | Not generated |
+| Project phase | Phase 1 map spike in progress |
+| Repository contents | Documentation plus an Expo SDK 58 development-build map spike |
+| Application source code | MapLibre local MBTiles screen, location service, Uniwind chrome |
+| Expo project | Development build with MapLibre and `expo-location` |
+| Map data packages | Islamabad-area spike MBTiles generated locally and gitignored |
 | Database | Not created |
-| Tests | TypeScript check and Expo web render performed; no automated test suite |
-| Release artifacts | None |
+| Tests | TypeScript check plus Android emulator map and location checks; no automated suite |
+| Release artifacts | Debug development APK only |
 
-The Hello World scaffold is **not** map, GPS, or navigation implementation.
+The emulator spike is **not** Phase 1 completion. Physical-device GNSS in airplane mode is still required.
 
-See [18-IMPLEMENTATION-STATUS.md](18-IMPLEMENTATION-STATUS.md). All mapped product features remain `NOT STARTED`.
+See [18-IMPLEMENTATION-STATUS.md](18-IMPLEMENTATION-STATUS.md).
 
 ## 4. Technology direction
 
@@ -157,7 +157,7 @@ Before any project-related task:
 6. Inspect the repository to confirm what actually exists.
 7. Only then plan work.
 
-If the task is documentation-only, do not create application code. The project owner approved starting implementation with a Hello World screen. Later map, GPS, and routing work still needs the relevant proposed decisions validated before those features are claimed.
+If the task is documentation-only, do not create application code. The project owner approved starting implementation, first with Hello World and then with the Phase 1 map spike. Downloads, search, and routing still need their proposed decisions validated before those features are claimed.
 
 ## 8. Authoritative documents
 
@@ -193,15 +193,15 @@ Additional rules:
 As of 2026-12-30:
 
 - Phase 0 documentation files have been written and still need full owner review.
-- A Hello World Expo SDK 58 TypeScript app exists and renders on Expo web.
 - Tailwind CSS v4 and Uniwind are wired through `global.css` and `metro.config.js`.
 - HeroUI Native is not installed.
-- No Expo development build or MapLibre compatibility spike has been executed.
-- No Pakistan map package has been generated or measured.
+- An Android development build with MapLibre React Native 11.5.2 rendered a local Islamabad MBTiles package on an API 37 emulator.
+- The spike package measured 7,213,056 bytes.
+- Emulator location showed a labelled last-known coordinate. A fresh physical-device GNSS fix was not recorded.
 - No routing, search, or satellite provider has been accepted.
 - ADR-016 is `ACCEPTED`. Other ADRs remain `PROPOSED`.
 
-The next recommended activity is a **technology validation spike**: Expo development build, MapLibre rendering, local MBTiles loading, and offline GNSS coordinate display on a physical Android device. See [17-DEVELOPMENT-ROADMAP.md](17-DEVELOPMENT-ROADMAP.md).
+The next recommended activity is to repeat the spike on a **physical Android device** in airplane mode and record a fresh GNSS coordinate. See [17-DEVELOPMENT-ROADMAP.md](17-DEVELOPMENT-ROADMAP.md).
 
 ## 11. Research date and verification note
 

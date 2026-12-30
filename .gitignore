@@ -39,3 +39,22 @@ yarn-error.*
 # generated native folders
 /ios
 /android
+
+# map pipeline downloads and local tools
+/data/
+/tools/planetiler/
+/tools/*.zip
+assets/packages/*.mbtiles
+
+# Windows
+Thumbs.db
+desktop.ini
+
+# Python
+__pycache__/
+*.py[cod]
+
+# local build artifacts
+*.apk
+*.aab
+.env

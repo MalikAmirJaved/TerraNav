@@ -3,7 +3,7 @@
 **Document ID:** DOC-07  
 **Audience:** GPS and navigation developers, mobile developers, testers  
 **Last updated:** 2026-12-30  
-**Status:** Proposed. No location module exists.
+**Status:** Proposed architecture. A foreground `expo-location` spike exists. ADR-014 is still unresolved.
 
 Related: [Requirements](02-PRODUCT-REQUIREMENTS.md) · [Navigation](08-OFFLINE-NAVIGATION-ARCHITECTURE.md) · [Privacy](14-SECURITY-AND-PRIVACY.md) · [Testing](16-TESTING-AND-QUALITY-ASSURANCE.md) · [Contracts](20-API-AND-DATA-CONTRACTS.md)
 
@@ -77,7 +77,7 @@ Proposed permission policy:
 3. Request background location only if a later feature, such as locked-screen navigation or background recording, truly needs it.
 4. If permission is denied, keep maps usable.
 
-`expo-location` documents foreground and background permission APIs and Android foreground-service configuration. Whether TerraNav uses `expo-location` or a custom native module is unresolved. See ADR-014.
+`expo-location` documents foreground and background permission APIs and Android foreground-service configuration. The Phase 1 spike uses `expo-location` for a foreground fix. That spike does not accept ADR-014. See ADR-014.
 
 ## 6. Foreground tracking and background location
 

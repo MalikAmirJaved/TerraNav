@@ -64,7 +64,7 @@ Official Expo guidance: a development build is the project's own version of Expo
 - **Limitations:** Types do not replace runtime validation of packages and GPS values.
 - **Licensing:** Apache-2.0.
 - **Compatibility:** Use the TypeScript version supported by the chosen Expo template.
-- **Integration:** All application source. The Hello World scaffold uses TypeScript.
+- **Integration:** All application source. The Phase 1 spike uses TypeScript.
 
 ## 3. Recommended mapping technologies
 
@@ -85,6 +85,8 @@ Verified on 2026-12-30 from official MapLibre React Native docs:
 - The package cannot be used with Expo Go.
 - After install, the config plugin must be added and the app rebuilt.
 - Production apps must provide their own style and tiles, or a provider such as Stadia Maps or MapTiler.
+
+Emulator spike on 2026-12-30: `@maplibre/maplibre-react-native` 11.5.2 rendered `mbtiles://` local vector tiles in an Expo SDK 58 Android development build. Physical-device validation is still required.
 
 ### 3.2 OpenStreetMap — recommended data source
 
@@ -214,7 +216,7 @@ Official docs:
 - **Advantages:** Tailwind v4 workflow, Metro plugin setup, free MIT Uniwind package, documented Expo support.
 - **Limitations:** This is React Native styling, not browser CSS. Uniwind supports Tailwind 4 only. Dynamic class names built from string interpolation are not detected. Map cartography is not styled by Tailwind.
 - **Licensing:** Tailwind CSS is MIT. Free Uniwind is MIT and may be used commercially. Uniwind Pro is optional and paid.
-- **Compatibility:** Validate against the Expo SDK chosen for the project. Free Uniwind can run in Expo Go, but TerraNav map features still require a development build because of MapLibre. The Hello World screen used Expo SDK 58, Tailwind CSS 4.3.5, and Uniwind 1.14.1 on Expo web. Native device validation is still required.
+- **Compatibility:** Validate against the Expo SDK chosen for the project. Free Uniwind can run in Expo Go, but TerraNav map features still require a development build because of MapLibre. The spike uses Expo SDK 58, Tailwind CSS 4.3.5, and Uniwind 1.14.1, including Uniwind chrome on the Android development build.
 - **Integration:** `global.css` imports `tailwindcss` and `uniwind`. Metro config wraps with `withUniwindConfig`. The CSS file is imported from the app component, not from the root register file.
 - **Sources:** https://docs.uniwind.dev/quickstart · https://docs.uniwind.dev/pro-version · https://uniwind.dev/
 
@@ -226,7 +228,7 @@ Official docs:
 - **Paid extra:** HeroUI Pro / Mobile Hero is optional and not required.
 - **Alternatives:** React Native Reusables, custom components on Uniwind, Tamagui.
 - **Limitations:** Not shadcn/ui itself. shadcn/ui is a web React library. HeroUI Native needs peer packages such as Reanimated, Gesture Handler, Safe Area, and SVG. Some overlays need extra native modules. Compatibility with the chosen Expo SDK must be rechecked at install time.
-- **Decision state:** Free to use. Adoption as the project component library is proposed, not yet installed in the Hello World scaffold.
+- **Decision state:** Free to use. Adoption as the project component library is proposed, and it is not installed in the Phase 1 spike.
 - **Sources:** https://heroui.com/docs/native/getting-started · https://github.com/heroui-inc/heroui-native · https://docs.heroui.com/docs/native/getting-started/styling
 
 MapLibre style JSON remains the map styling system. Tailwind, Uniwind, and HeroUI style the app chrome around the map.
@@ -289,12 +291,12 @@ Candidates include local React state plus context, Zustand, or another small sto
 | Language | TypeScript | Confirmed direction |
 | UI styling | Tailwind CSS v4 + Uniwind | Owner-requested |
 | UI components | HeroUI Native | Free; adoption proposed |
-| Map rendering | MapLibre React Native | Recommended, validate |
+| Map rendering | MapLibre React Native | Emulator spike rendered local MBTiles; physical device still required |
 | Geographic data | OpenStreetMap | Recommended |
 | Vector schema | OpenMapTiles | Recommended |
-| Offline packaging | MBTiles | Recommended, compare with PMTiles |
+| Offline packaging | MBTiles | Islamabad spike package loaded on emulator; PMTiles not compared |
 | Local database | SQLite / expo-sqlite | Recommended, validate |
-| GPS | Platform location APIs | Recommended, API choice validate |
+| GPS | Platform location APIs / expo-location spike | Foreground spike only; ADR-014 unresolved |
 | Routing | Valhalla | Preferred evaluation candidate, unresolved |
 | Search | Local geocoding index | Unresolved implementation |
 | Compass | Native sensors / expo-sensors | Recommended, validate |

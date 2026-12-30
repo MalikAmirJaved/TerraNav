@@ -16,7 +16,7 @@ The interface should be clean, minimal, modern, responsive, accessible, touch-fr
 
 UI styling uses Tailwind CSS v4 through Uniwind, as recorded in ADR-016. Screens and shared controls should use Uniwind `className` utilities. React Native `StyleSheet` remains available when a native style override is required.
 
-Reusable controls are proposed to come from free HeroUI Native. That library is not required for the first Hello World screen. Map colours and labels stay in the MapLibre style, not in Tailwind.
+Reusable controls are proposed to come from free HeroUI Native. That library is not installed in the Phase 1 spike. Map colours stay in the MapLibre style, not in Tailwind.
 
 ## 2. Primary layout
 

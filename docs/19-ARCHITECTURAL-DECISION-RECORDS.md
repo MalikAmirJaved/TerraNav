@@ -221,6 +221,6 @@ Rules:
 - **Date:** 2026-12-30
 - **Context:** The owner asked whether shadcn-like reusable components such as HeroUI Native can be used free of cost.
 - **Options considered:** HeroUI Native; React Native Reusables; custom Uniwind components; HeroUI Pro.
-- **Decision:** HeroUI Native is free under Apache 2.0 and is the proposed reusable component library. It is not installed in the first Hello World scaffold. HeroUI Pro is not required.
+- **Decision:** HeroUI Native is free under Apache 2.0 and is the proposed reusable component library. It is not installed in the Phase 1 spike. HeroUI Pro is not required.
 - **Reasons:** Official HeroUI Native docs state the library is free and open source, and it is built on Tailwind v4 via Uniwind.
 - **Consequences:** If adopted, the app must install documented peer dependencies and revalidate Expo SDK compatibility. shadcn/ui itself remains a web library and is not the TerraNav UI kit.

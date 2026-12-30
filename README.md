@@ -6,24 +6,27 @@ The initial geographic focus is Pakistan. The architecture is intended to suppor
 
 ## Current stage
 
-**Hello World Expo scaffold is in place.**
+**Phase 1 map spike is in progress.**
 
-The repository contains the project knowledge base and a React Native Expo TypeScript app that currently shows a Hello World screen styled with Tailwind CSS v4 and Uniwind.
+The app is an Expo SDK 58 development build with MapLibre React Native. It loads a bundled Islamabad-area OpenMapTiles MBTiles package and shows foreground coordinates after the user requests location.
 
-Maps, GPS, downloads, search, routing, and local databases have **not** been implemented. Expo Go is enough for this Hello World screen. MapLibre still requires a development build later.
+Downloads, search, routing, and local user databases are not implemented. A physical Android GNSS test is still required. Phase 1 is not complete.
 
-Do not treat the Hello World scaffold as map or navigation completion.
+## Run the map spike
 
-## Run the Hello World app
+The Islamabad spike MBTiles file is generated locally and is not stored in Git. Install the Planetiler Windows launcher under `tools/planetiler/`, then generate the package before the first map run:
 
 ```bash
 npm install
 npx uniwind generate-artifacts --css ./global.css --dts ./uniwind-types.d.ts
+npm run tiles:islamabad
 npx tsc --noEmit
-npm run web
+npm run android
 ```
 
-`npm start` opens the Expo developer menu. A physical Android or iOS device was not used for the Hello World check.
+`npm run android` needs the Android SDK and a running emulator or USB device. MapLibre cannot run in Expo Go. The map screen cannot load until `assets/packages/islamabad-streets.mbtiles` exists on disk.
+
+Expo web only shows a message that the native map requires a development build.
 
 ## Where to start
 
@@ -58,6 +61,6 @@ That document explains project scope, current status, documentation authority, a
 
 ## Next step
 
-Continue from the Hello World scaffold into the Phase 1 technology validation spike: Expo development build, MapLibre rendering, local MBTiles loading, and offline GNSS coordinate display on a physical Android device.
+Repeat the Phase 1 spike on a physical Android device: confirm a fresh GNSS fix in airplane mode, then record the result before marking Phase 1 complete.
 
 See [docs/17-DEVELOPMENT-ROADMAP.md](docs/17-DEVELOPMENT-ROADMAP.md).

@@ -4,7 +4,11 @@
   "main": "index.ts",
   "dependencies": {
     "@expo/metro-runtime": "~58.0.19",
+    "@maplibre/maplibre-react-native": "^11.5.2",
     "expo": "~58.1.5",
+    "expo-asset": "~58.0.21",
+    "expo-dev-client": "~58.0.23",
+    "expo-location": "~58.0.24",
     "expo-status-bar": "~58.0.6",
     "react": "19.3.0",
     "react-dom": "19.3.0",
@@ -18,10 +22,11 @@
     "typescript": "~6.0.3"
   },
   "scripts": {
-    "start": "expo start",
-    "android": "expo start --android",
-    "ios": "expo start --ios",
-    "web": "expo start --web"
+    "start": "expo start --dev-client",
+    "android": "expo run:android",
+    "ios": "expo run:ios",
+    "web": "expo start --web",
+    "tiles:islamabad": "powershell -ExecutionPolicy Bypass -File ./scripts/generate-islamabad-tiles.ps1"
   },
   "private": true
 }

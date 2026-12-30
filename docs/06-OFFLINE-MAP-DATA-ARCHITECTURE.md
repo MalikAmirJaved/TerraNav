@@ -3,7 +3,7 @@
 **Document ID:** DOC-06  
 **Audience:** Architects, maps data engineers, mobile developers  
 **Last updated:** 2026-12-30  
-**Status:** Proposed. No map package has been generated or measured in this repository.
+**Status:** Proposed production pipeline. A Planetiler OpenMapTiles spike package for the Islamabad area was generated and measured on 2026-12-30.
 
 Related: [Technology](04-TECHNOLOGY-STACK.md) · [Architecture](05-SYSTEM-ARCHITECTURE.md) · [Database](11-DATABASE-AND-LOCAL-STORAGE.md) · [Licensing](26-LICENSING-AND-ATTRIBUTION.md) · [Performance](15-PERFORMANCE-AND-OPTIMIZATION.md) · [Risks](24-KNOWN-RISKS-AND-LIMITATIONS.md)
 
@@ -192,9 +192,9 @@ Validation failures are logged locally without uploading user location.
 
 ## 12. Storage estimates
 
-No TerraNav package size has been measured.
+Measured spike package, 2026-12-30: `assets/packages/islamabad-streets.mbtiles` is 7,213,056 bytes, 489 tiles, zoom 0–14, bounds `72.9,33.48,73.25,33.82`. That file is a city-area spike package, not a Pakistan country package. It is generated locally and gitignored; regenerate it with `npm run tiles:islamabad`.
 
-Known related fact, observed 2026-12-30: the Geofabrik Pakistan OSM PBF extract was listed at 152 MB. That is compressed source data, not MBTiles, search, routing, or imagery size.
+Known related fact, observed 2026-12-30: the Geofabrik Pakistan OSM PBF extract was listed at 152 MB. That is compressed source data, not MBTiles, search, routing, or imagery size. No country MBTiles size has been measured.
 
 Rules:
 

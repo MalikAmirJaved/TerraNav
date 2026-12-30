@@ -11,7 +11,7 @@ Related: [Architecture](05-SYSTEM-ARCHITECTURE.md) · [Database](11-DATABASE-AND
 
 ## 1. Purpose
 
-These contracts describe future internal interfaces between TerraNav modules. They are not implemented types and not public HTTP APIs.
+These contracts describe internal interfaces between TerraNav modules. The Phase 1 spike implements a partial `LocationSample` type. Other contracts remain unimplemented. They are not public HTTP APIs.
 
 Do not invent operational external endpoints. A future package catalog may expose metadata, but its URL, authentication, and schema are undecided.
 
