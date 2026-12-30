@@ -6,11 +6,24 @@ The initial geographic focus is Pakistan. The architecture is intended to suppor
 
 ## Current stage
 
-**Phase 0 — Documentation and architecture.**
+**Hello World Expo scaffold is in place.**
 
-This repository currently contains the project knowledge base. Application source code, Expo project files, databases, and backend services have **not** been created.
+The repository contains the project knowledge base and a React Native Expo TypeScript app that currently shows a Hello World screen styled with Tailwind CSS v4 and Uniwind.
 
-Do not treat documentation completion as application implementation completion.
+Maps, GPS, downloads, search, routing, and local databases have **not** been implemented. Expo Go is enough for this Hello World screen. MapLibre still requires a development build later.
+
+Do not treat the Hello World scaffold as map or navigation completion.
+
+## Run the Hello World app
+
+```bash
+npm install
+npx uniwind generate-artifacts --css ./global.css --dts ./uniwind-types.d.ts
+npx tsc --noEmit
+npm run web
+```
+
+`npm start` opens the Expo developer menu. A physical Android or iOS device was not used for the Hello World check.
 
 ## Where to start
 
@@ -45,6 +58,6 @@ That document explains project scope, current status, documentation authority, a
 
 ## Next step
 
-Review and approve the documentation and proposed architectural decisions. Implementation starts only after explicit approval.
+Continue from the Hello World scaffold into the Phase 1 technology validation spike: Expo development build, MapLibre rendering, local MBTiles loading, and offline GNSS coordinate display on a physical Android device.
 
 See [docs/17-DEVELOPMENT-ROADMAP.md](docs/17-DEVELOPMENT-ROADMAP.md).

@@ -13,7 +13,7 @@ Related: [START HERE](00-START-HERE.md) · [Requirements](02-PRODUCT-REQUIREMENT
 - Phases are sequential where noted. Later phases may research in parallel, but they must not skip validation.
 - No phase is complete without evidence.
 - Documentation completion is not implementation completion.
-- Current phase: **Phase 0 in progress**. Application phases have not started.
+- Current phase: **Hello World scaffold complete**. Phase 1 map, GPS, and package work has not started. Phase 0 owner review is still open.
 
 ## 2. Phase 0 — Documentation and architecture
 
@@ -39,7 +39,7 @@ This `docs/` knowledge base, root README, proposed ADRs, and an honest implement
 ### Acceptance criteria
 - Required documents exist and are internally consistent.
 - Confirmed, recommended, and unresolved technologies are distinguished.
-- No application implementation is claimed.
+- Phase 0 documentation itself does not claim map or GPS implementation. A later Hello World scaffold is recorded separately in the implementation status.
 - Owner review can approve or change proposed decisions.
 
 ### Risks
@@ -47,13 +47,13 @@ Stale compatibility assumptions; unresolved imagery and routing licenses; treati
 
 ## 3. Phase 1 — Offline map foundation
 
-**Status:** NOT STARTED
+**Status:** NOT STARTED for the map and GPS spike. An Expo SDK 58 Hello World scaffold exists and is a prerequisite, not Phase 1 completion.
 
 ### Objectives
 Prove that an Expo development build can render a local Pakistan map package and show offline GPS coordinates on Android.
 
 ### Tasks
-- Expo project setup
+- Expo project setup — Hello World Expo SDK 58 scaffold exists; development build is still required for maps
 - Development build setup
 - MapLibre integration
 - Initial map dataset generation

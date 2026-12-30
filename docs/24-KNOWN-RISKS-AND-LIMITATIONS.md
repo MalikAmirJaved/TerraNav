@@ -24,7 +24,7 @@ Related: [Licensing](26-LICENSING-AND-ATTRIBUTION.md) · [Technology](04-TECHNOL
 | LIM-005 | OpenStreetMap completeness varies; the product cannot promise survey-grade roads or addresses | OSM data model and community coverage |
 | LIM-006 | GNSS is unreliable indoors | Physical GNSS constraint |
 | LIM-007 | Android background location is permission-restricted and Play-policy restricted | Android and Play documentation |
-| LIM-008 | No application implementation currently exists | Repository inspection on 2026-12-30 |
+| LIM-008 | Only a Hello World Expo scaffold exists; maps, GPS, and offline data are not implemented | Repository inspection on 2026-12-30 |
 | LIM-009 | No TerraNav package size, battery, or performance measurement exists yet | No packages or app have been built |
 | LIM-010 | GraphHopper offline routing is no longer officially supported | GraphHopper README |
 

@@ -68,7 +68,7 @@ The owner updates the document. Other agents propose changes in the handoff.
 ## 5. Coordination requirements
 
 - Start work only after reading the latest handoff and status.
-- If implementation changed, update architecture docs in the same task or assign that update.
+- After every code change, check `docs/` and update any affected document in the same task, or assign that update.
 - Status changes require evidence listed in the handoff.
 - Review agents return findings with severity and file references.
 - A blocked task stays `BLOCKED` with the blocker named.

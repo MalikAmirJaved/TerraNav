@@ -140,7 +140,7 @@ OpenStreetMap coverage is community-maintained. Road, address, and place complet
 
 ### 8.2 Out of scope for the current stage
 
-- Building the application before documentation approval
+- Treating the Hello World scaffold as map, GPS, or navigation completion
 - Operating a public worldwide tile service as a first milestone
 - Live traffic, live transit, and ride-hailing
 - Street View or panoramic photography

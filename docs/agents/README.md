@@ -31,4 +31,4 @@ Role summary: [../22-AGENT-ROLE-DEFINITIONS.md](../22-AGENT-ROLE-DEFINITIONS.md)
 
 ## Current constraint
 
-Application implementation has not started and is not approved by this documentation task. Agents assigned documentation work must not create source code, Expo projects, or configuration files.
+A Hello World Expo scaffold exists. Agents assigned documentation-only work must not create additional source code, Expo projects, or configuration files. Map, GPS, and routing implementation is still not complete.

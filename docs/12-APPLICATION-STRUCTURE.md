@@ -3,7 +3,7 @@
 **Document ID:** DOC-12  
 **Audience:** Mobile developers, reviewers  
 **Last updated:** 2026-12-30  
-**Status:** Proposed layout only. No application folders or source files have been created.
+**Status:** Hello World scaffold exists. The full feature tree below is still planned.
 
 Related: [Architecture](05-SYSTEM-ARCHITECTURE.md) · [Technology](04-TECHNOLOGY-STACK.md) · [Contracts](20-API-AND-DATA-CONTRACTS.md) · [Agent rules](21-AGENT-OPERATING-RULES.md)
 
@@ -11,7 +11,7 @@ Related: [Architecture](05-SYSTEM-ARCHITECTURE.md) · [Technology](04-TECHNOLOGY
 
 ## 1. Purpose
 
-This document defines the planned React Native Expo project structure. It is a design for later implementation. Agents must not create these folders during documentation-only work.
+This document defines the planned React Native Expo project structure. The current repository has a Hello World scaffold (`App.tsx`, `index.ts`, `global.css`, `metro.config.js`). Feature folders have not been created.
 
 ## 2. Design principles
 
@@ -53,6 +53,8 @@ This document defines the planned React Native Expo project structure. It is a d
 │   └── theme/
 ├── assets/
 │   └── styles/
+├── global.css
+├── metro.config.js
 ├── docs/
 └── README.md
 ```
@@ -136,6 +138,13 @@ Proposed until implementation standards are accepted:
 - Types: `PascalCase`
 - Requirement and feature IDs remain `FR-001` and `FEAT-001`
 
-## 14. What not to create yet
+## 14. Styling files
 
-Do not initialize Expo, add `package.json`, or create these directories until implementation is explicitly approved.
+- `global.css` is the Tailwind and Uniwind entry file.
+- `metro.config.js` must wrap the Expo config with Uniwind.
+- Shared UI primitives live under `components/`.
+- Map style JSON stays with map assets and is not mixed into the Tailwind theme.
+
+## 15. Implementation status of this layout
+
+The current Hello World scaffold is smaller than this full tree. It uses the Expo blank TypeScript layout: `index.ts` registers `App.tsx`. Feature folders are added as those features are built. Do not invent missing modules.

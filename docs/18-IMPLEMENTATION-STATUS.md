@@ -32,8 +32,9 @@ Rules:
 
 | Item | Status | Evidence |
 |---|---|---|
-| Repository application code | NOT STARTED | No application source exists |
-| Expo project | NOT STARTED | No Expo project files exist |
+| Hello World scaffold | COMPLETED | `App.tsx` renders on Expo web; `npx tsc --noEmit` passed on 2026-12-30 |
+| Repository application code | IN PROGRESS | Hello World screen only; map and GPS code do not exist |
+| Expo project | IN PROGRESS | Expo SDK 58 project files exist; no development build |
 | Documentation foundation | IN PROGRESS | `docs/` knowledge base created 2026-12-30; owner acceptance pending |
 | Phase 1 spike | NOT STARTED | No development build or measured package |
 | Production release | NOT STARTED | No release artifacts |
@@ -44,7 +45,7 @@ Rules:
 |---|---|---|
 | Core docs 00–26, glossary, README | COMPLETED as a documentation deliverable | Files exist in the repository |
 | Owner approval of documentation | NOT STARTED | No approval recorded |
-| Accepted ADRs | NOT STARTED | All ADRs remain PROPOSED or unresolved |
+| Accepted ADRs | IN PROGRESS | ADR-016 is ACCEPTED; remaining ADRs are PROPOSED |
 
 Documentation `COMPLETED` means the files were written. It does not mean the product is built.
 
@@ -76,7 +77,20 @@ Documentation `COMPLETED` means the files were written. It does not mean the pro
 | FEAT-022 | Region catalog | NOT STARTED | Maps data | Package metadata | 2026-12-30 | None |
 | FEAT-023 | Voice guidance | NOT STARTED | Navigation | FEAT-010 | 2026-12-30 | None |
 
-## 5. Phase status
+## 5. Hello World evidence
+
+Recorded on 2026-12-30:
+
+- `npx uniwind generate-artifacts --css ./global.css --dts ./uniwind-types.d.ts` generated TypeScript declarations.
+- `npx tsc --noEmit` passed.
+- `npx expo start --web` served TerraNav at `http://localhost:8081`.
+- The Expo web screen showed **Hello World** and **TerraNav is ready for the next build step.**
+- Computed styles matched the Uniwind classes: heading 30px / weight 700, subtitle 16px.
+- A physical Android or iOS device was not used.
+- HeroUI Native is not installed.
+- MapLibre, GPS, and offline packages were not part of this check.
+
+## 6. Phase status
 
 | Phase | Status |
 |---|---|
@@ -88,6 +102,6 @@ Documentation `COMPLETED` means the files were written. It does not mean the pro
 | Phase 5 Advanced mapping | NOT STARTED |
 | Phase 6 Optimization and release | NOT STARTED |
 
-## 6. How to update this file
+## 7. How to update this file
 
 Update a row only when the change is real. Include date, new status, and evidence. If a feature is blocked, name the blocker. Do not copy hoped-for progress from a plan.

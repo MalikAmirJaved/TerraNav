@@ -27,7 +27,7 @@ Related: [START HERE](00-START-HERE.md) · [Roles](22-AGENT-ROLE-DEFINITIONS.md)
 14. Handle errors explicitly.
 15. Consider low-end Android devices.
 16. Protect user location information.
-17. Update documentation when architecture changes.
+17. After every code change, check `docs/` and update any document the change makes inaccurate.
 18. Update implementation status only with evidence.
 19. Never claim testing was successful without actually running tests.
 20. Never commit or push changes unless explicitly instructed.
@@ -63,7 +63,7 @@ Every agent must:
 2. Explain implementation decisions.
 3. Report tests actually performed.
 4. Report remaining issues.
-5. Update relevant documentation.
+5. Check `docs/` after the code change and update every affected document.
 6. Identify follow-up dependencies.
 7. Write a handoff using [23-AGENT-HANDOFF-PROTOCOL.md](23-AGENT-HANDOFF-PROTOCOL.md).
 

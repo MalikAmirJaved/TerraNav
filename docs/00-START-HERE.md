@@ -22,7 +22,7 @@ The product combines:
 
 The first geographic target is **Pakistan**. The data and download design must allow later expansion to other countries.
 
-The planned client stack is **React Native**, **Expo**, and **TypeScript**. Map rendering is proposed to use **MapLibre React Native**. Geographic source data is proposed to come from **OpenStreetMap**, packaged for offline use.
+The planned client stack is **React Native**, **Expo**, and **TypeScript**. UI styling uses **Tailwind CSS v4** with **Uniwind**. Reusable components are proposed to use free **HeroUI Native**. Map rendering is proposed to use **MapLibre React Native**. Geographic source data is proposed to come from **OpenStreetMap**, packaged for offline use.
 
 ## 2. What problem it solves
 
@@ -39,18 +39,18 @@ Commercial online map products are useful when connected. They are a poor founda
 
 | Item | Current state |
 |---|---|
-| Project phase | Phase 0 — Documentation and architecture |
-| Repository contents | Documentation only |
-| Application source code | Does not exist |
-| Expo project | Not initialized |
+| Project phase | Hello World Expo scaffold; Phase 1 map spike not started |
+| Repository contents | Documentation plus a Hello World Expo TypeScript app |
+| Application source code | `App.tsx` Hello World screen with Uniwind `className` |
+| Expo project | Initialized with Expo SDK 58 |
 | Map data packages | Not generated |
 | Database | Not created |
-| Tests | Not created |
+| Tests | TypeScript check and Expo web render performed; no automated test suite |
 | Release artifacts | None |
 
-Documentation work in Phase 0 does **not** mean the application has been implemented.
+The Hello World scaffold is **not** map, GPS, or navigation implementation.
 
-See [18-IMPLEMENTATION-STATUS.md](18-IMPLEMENTATION-STATUS.md). All application features are currently `NOT STARTED`.
+See [18-IMPLEMENTATION-STATUS.md](18-IMPLEMENTATION-STATUS.md). All mapped product features remain `NOT STARTED`.
 
 ## 4. Technology direction
 
@@ -61,6 +61,8 @@ These statements describe direction. They are **not** all formally accepted deci
 | Mobile application | React Native | Confirmed project direction |
 | Development framework | Expo, with development builds | Confirmed project direction |
 | Language | TypeScript | Confirmed project direction |
+| UI styling | Tailwind CSS v4 + Uniwind | Accepted by project owner |
+| UI components | HeroUI Native | Free; adoption proposed |
 | First platform emphasis | Android phones | Proposed |
 | Map renderer | MapLibre React Native | Proposed, requires compatibility validation |
 | Street data | OpenStreetMap | Proposed |
@@ -155,7 +157,7 @@ Before any project-related task:
 6. Inspect the repository to confirm what actually exists.
 7. Only then plan work.
 
-If the task is documentation-only, do not create application code. If the task is implementation, do not start until the project owner has approved the relevant Phase 0 decisions.
+If the task is documentation-only, do not create application code. The project owner approved starting implementation with a Hello World screen. Later map, GPS, and routing work still needs the relevant proposed decisions validated before those features are claimed.
 
 ## 8. Authoritative documents
 
@@ -176,7 +178,7 @@ Additional rules:
 
 ## 9. Rules for changing documentation
 
-1. Update the documents that the change actually affects. Do not leave stale architecture in related files.
+1. After every code change, check `docs/` and update the documents that the change actually affects. Do not leave stale architecture, status, or setup instructions in related files.
 2. Do not mark a feature `COMPLETED` without evidence in the repository or a recorded test run.
 3. Do not invent accepted decisions. New architecture choices start as `PROPOSED`.
 4. Keep requirement IDs, feature IDs, status labels, and module names consistent.
@@ -190,14 +192,16 @@ Additional rules:
 
 As of 2026-12-30:
 
-- Phase 0 documentation files have been written and still need owner review.
-- No application implementation has started.
-- No Expo compatibility spike has been executed in this repository.
+- Phase 0 documentation files have been written and still need full owner review.
+- A Hello World Expo SDK 58 TypeScript app exists and renders on Expo web.
+- Tailwind CSS v4 and Uniwind are wired through `global.css` and `metro.config.js`.
+- HeroUI Native is not installed.
+- No Expo development build or MapLibre compatibility spike has been executed.
 - No Pakistan map package has been generated or measured.
 - No routing, search, or satellite provider has been accepted.
-- No architectural decision record is `ACCEPTED`.
+- ADR-016 is `ACCEPTED`. Other ADRs remain `PROPOSED`.
 
-The next recommended activity after documentation approval is a **technology validation spike**: Expo development build, MapLibre rendering, local MBTiles loading, and offline GNSS coordinate display on a physical Android device. See [17-DEVELOPMENT-ROADMAP.md](17-DEVELOPMENT-ROADMAP.md).
+The next recommended activity is a **technology validation spike**: Expo development build, MapLibre rendering, local MBTiles loading, and offline GNSS coordinate display on a physical Android device. See [17-DEVELOPMENT-ROADMAP.md](17-DEVELOPMENT-ROADMAP.md).
 
 ## 11. Research date and verification note
 

@@ -66,7 +66,17 @@ Google Maps Platform content, including tiles, imagery, geocodes, and directions
 | Commercial high-resolution imagery | Depends on contract | Unresolved |
 | MapTiler or similar hosted maps | Standard terms restrict redistribution | Not approved for offline package distribution |
 
-## 9. Routing engine licenses
+## 9. UI library licenses
+
+| Library | License | Cost |
+|---|---|---|
+| Tailwind CSS | MIT | Free |
+| Uniwind free | MIT | Free, commercial use allowed |
+| Uniwind Pro | Commercial | Optional paid product |
+| HeroUI Native | Apache-2.0 | Free |
+| HeroUI Pro | Commercial | Optional paid product |
+
+## 10. Routing engine licenses
 
 | Engine | License |
 |---|---|
@@ -76,7 +86,7 @@ Google Maps Platform content, including tiles, imagery, geocodes, and directions
 
 Engine license does not replace OSM ODbL duties for the road graph.
 
-## 10. In-app attribution rules
+## 11. In-app attribution rules
 
 1. Show OSM attribution on OSM-derived maps.
 2. Show OpenMapTiles attribution when that schema or design is used.
@@ -84,7 +94,7 @@ Engine license does not replace OSM ODbL duties for the road graph.
 4. Keep a legal screen with full notices and license links.
 5. Do not hide required attribution permanently behind unrelated UI.
 
-## 11. Open legal work
+## 12. Open legal work
 
 - Confirm the production tile generation and distribution model.
 - Select imagery only after offline redistribution rights are written down.

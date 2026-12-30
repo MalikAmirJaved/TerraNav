@@ -29,7 +29,7 @@ Rules:
 3. Implementation spikes may gather evidence. They do not silently accept a decision.
 4. A superseded ADR must point to its replacement.
 
-**Current state:** no ADR is `ACCEPTED`.
+**Current state:** ADR-016 is `ACCEPTED` because the project owner requested Tailwind CSS with Uniwind. All other ADRs remain `PROPOSED` unless later approved.
 
 ## 2. Index
 
@@ -50,6 +50,8 @@ Rules:
 | ADR-013 | State management library | PROPOSED |
 | ADR-014 | Location API path | PROPOSED |
 | ADR-015 | Package-file download instead of public tile prefetch | PROPOSED |
+| ADR-016 | Tailwind CSS v4 with Uniwind for UI styling | ACCEPTED |
+| ADR-017 | HeroUI Native as the reusable component library | PROPOSED |
 
 ## 3. Records
 
@@ -202,3 +204,23 @@ Rules:
 - **Decision:** Generate versioned packages and download those files. Do not use OSM public tiles for offline features.
 - **Reasons:** Legal compliance, verifiable installs, measurable sizes, country-scale practicality.
 - **Consequences:** A data pipeline and package host become project infrastructure. Runtime tile scraping is out of scope.
+
+### ADR-016 — Tailwind CSS v4 with Uniwind for UI styling
+
+- **Status:** ACCEPTED
+- **Date:** 2026-12-30
+- **Context:** The project owner asked which styling system to use, then requested Tailwind CSS with Uniwind.
+- **Options considered:** React Native StyleSheet; NativeWind; Tailwind CSS v4 with Uniwind; other UI kits.
+- **Decision:** Use Tailwind CSS v4 with free Uniwind for application UI styling.
+- **Reasons:** Owner request; Uniwind is documented for Expo and Tailwind 4; free Uniwind is MIT licensed.
+- **Consequences:** The app uses `className` and a CSS entry file. Uniwind Pro is not required. MapLibre style JSON remains separate from UI styling. Compatibility with the chosen Expo SDK must still be validated during implementation.
+
+### ADR-017 — HeroUI Native as the reusable component library
+
+- **Status:** PROPOSED
+- **Date:** 2026-12-30
+- **Context:** The owner asked whether shadcn-like reusable components such as HeroUI Native can be used free of cost.
+- **Options considered:** HeroUI Native; React Native Reusables; custom Uniwind components; HeroUI Pro.
+- **Decision:** HeroUI Native is free under Apache 2.0 and is the proposed reusable component library. It is not installed in the first Hello World scaffold. HeroUI Pro is not required.
+- **Reasons:** Official HeroUI Native docs state the library is free and open source, and it is built on Tailwind v4 via Uniwind.
+- **Consequences:** If adopted, the app must install documented peer dependencies and revalidate Expo SDK compatibility. shadcn/ui itself remains a web library and is not the TerraNav UI kit.

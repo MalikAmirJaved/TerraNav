@@ -64,7 +64,7 @@ Official Expo guidance: a development build is the project's own version of Expo
 - **Limitations:** Types do not replace runtime validation of packages and GPS values.
 - **Licensing:** Apache-2.0.
 - **Compatibility:** Use the TypeScript version supported by the chosen Expo template.
-- **Integration:** All application source, once implementation starts.
+- **Integration:** All application source. The Hello World scaffold uses TypeScript.
 
 ## 3. Recommended mapping technologies
 
@@ -204,9 +204,36 @@ Official docs:
 - **Limitations:** Large country packages, process death, and background restrictions must be tested. No package is selected yet.
 - **Integration:** Download module. Must verify checksums after transfer.
 
-## 5. Routing, search, imagery, and state
+## 5. UI styling and components
 
-### 5.1 Offline routing — unresolved, Valhalla preferred for evaluation
+### 5.1 Tailwind CSS v4 + Uniwind — owner-requested
+
+- **Does:** Lets the app UI use Tailwind utility classes in React Native through `className`.
+- **Why needed:** The project owner requested Tailwind CSS with Uniwind for TerraNav UI styling.
+- **Alternatives:** React Native `StyleSheet`, NativeWind, Tamagui, Unistyles.
+- **Advantages:** Tailwind v4 workflow, Metro plugin setup, free MIT Uniwind package, documented Expo support.
+- **Limitations:** This is React Native styling, not browser CSS. Uniwind supports Tailwind 4 only. Dynamic class names built from string interpolation are not detected. Map cartography is not styled by Tailwind.
+- **Licensing:** Tailwind CSS is MIT. Free Uniwind is MIT and may be used commercially. Uniwind Pro is optional and paid.
+- **Compatibility:** Validate against the Expo SDK chosen for the project. Free Uniwind can run in Expo Go, but TerraNav map features still require a development build because of MapLibre. The Hello World screen used Expo SDK 58, Tailwind CSS 4.3.5, and Uniwind 1.14.1 on Expo web. Native device validation is still required.
+- **Integration:** `global.css` imports `tailwindcss` and `uniwind`. Metro config wraps with `withUniwindConfig`. The CSS file is imported from the app component, not from the root register file.
+- **Sources:** https://docs.uniwind.dev/quickstart · https://docs.uniwind.dev/pro-version · https://uniwind.dev/
+
+### 5.2 HeroUI Native — free, proposed component library
+
+- **Does:** Provides reusable React Native UI components such as buttons, inputs, dialogs, and sheets.
+- **Why considered:** The owner asked for shadcn-like reusable components. HeroUI Native is the mobile library built on Tailwind v4 and Uniwind.
+- **Cost:** Free and open source under Apache License 2.0. Official FAQ: https://heroui.com/docs/native/getting-started
+- **Paid extra:** HeroUI Pro / Mobile Hero is optional and not required.
+- **Alternatives:** React Native Reusables, custom components on Uniwind, Tamagui.
+- **Limitations:** Not shadcn/ui itself. shadcn/ui is a web React library. HeroUI Native needs peer packages such as Reanimated, Gesture Handler, Safe Area, and SVG. Some overlays need extra native modules. Compatibility with the chosen Expo SDK must be rechecked at install time.
+- **Decision state:** Free to use. Adoption as the project component library is proposed, not yet installed in the Hello World scaffold.
+- **Sources:** https://heroui.com/docs/native/getting-started · https://github.com/heroui-inc/heroui-native · https://docs.heroui.com/docs/native/getting-started/styling
+
+MapLibre style JSON remains the map styling system. Tailwind, Uniwind, and HeroUI style the app chrome around the map.
+
+## 6. Routing, search, imagery, and state
+
+### 6.1 Offline routing — unresolved, Valhalla preferred for evaluation
 
 See [08-OFFLINE-NAVIGATION-ARCHITECTURE.md](08-OFFLINE-NAVIGATION-ARCHITECTURE.md).
 
@@ -220,23 +247,23 @@ Valhalla: https://valhalla.github.io/valhalla/
 OSRM: https://project-osrm.org/  
 GraphHopper: https://github.com/graphhopper/graphhopper
 
-### 5.2 Offline search — unresolved
+### 6.2 Offline search — unresolved
 
 Photon, Nominatim, and Pelias are server geocoders. They are useful as references and possibly as build-time tools. They are not assumed to run inside the phone. The mobile candidate is a compact regional index, likely SQLite FTS plus structured place records. Public Nominatim must not be the production search backend. https://operations.osmfoundation.org/policies/nominatim/
 
-### 5.3 Satellite imagery — unresolved
+### 6.3 Satellite imagery — unresolved
 
 Requires a provider whose license allows the intended display and, for offline use, download and storage. Google imagery is excluded. Copernicus Sentinel data is open but medium resolution and not a street-level substitute for Google Earth. See [10-SATELLITE-TERRAIN-AND-3D-MAPS.md](10-SATELLITE-TERRAIN-AND-3D-MAPS.md).
 
-### 5.4 3D and terrain — unresolved datasets
+### 6.4 3D and terrain — unresolved datasets
 
 Terrain can use a digital elevation model such as SRTM or Copernicus DEM, subject to current license review. 3D buildings need height or level attributes and a renderer mode that low-end devices can disable.
 
-### 5.5 State management — unresolved
+### 6.5 State management — unresolved
 
 Candidates include local React state plus context, Zustand, or another small store. The choice should follow actual screen and offline-state complexity. No library is selected.
 
-## 6. Compatibility rules
+## 7. Compatibility rules
 
 1. Do not assume Expo Go support.
 2. After adding a native module, rebuild the development client.
@@ -245,7 +272,7 @@ Candidates include local React state plus context, Zustand, or another small sto
 5. Record the exact Expo SDK, React Native, MapLibre, and Android versions used in the spike.
 6. If a recommended library fails validation, write a new decision record. Do not silently substitute a different architecture.
 
-## 7. Technologies that must not be used as shortcuts
+## 8. Technologies that must not be used as shortcuts
 
 - Google Maps SDK as the offline map foundation
 - Google Earth or Google satellite tile download
@@ -253,13 +280,15 @@ Candidates include local React state plus context, Zustand, or another small sto
 - Public Nominatim autocomplete or bulk geocoding
 - Unlicensed commercial imagery mirrors
 
-## 8. Stack summary
+## 9. Stack summary
 
 | Component | Proposed technology | State |
 |---|---|---|
 | Mobile application | React Native | Confirmed direction |
 | Framework | Expo development builds | Confirmed direction, native builds required |
 | Language | TypeScript | Confirmed direction |
+| UI styling | Tailwind CSS v4 + Uniwind | Owner-requested |
+| UI components | HeroUI Native | Free; adoption proposed |
 | Map rendering | MapLibre React Native | Recommended, validate |
 | Geographic data | OpenStreetMap | Recommended |
 | Vector schema | OpenMapTiles | Recommended |
