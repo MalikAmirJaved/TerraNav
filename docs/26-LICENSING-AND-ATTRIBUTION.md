@@ -94,7 +94,12 @@ Engine license does not replace OSM ODbL duties for the road graph.
 4. Keep a legal screen with full notices and license links.
 5. Do not hide required attribution permanently behind unrelated UI.
 
-## 12. Open legal work
+## 12. Current download-source notes
+
+- `country-state-city` is GPL-3.0. Using it in a distributed app needs a license review before release.
+- Region downloads currently extract tiles from the public Protomaps daily planet archive. That basemap is an ODbL Produced Work and needs OpenStreetMap attribution. Protomaps documents that those URLs may change and that hotlinking is discouraged, so a TerraNav-owned copy remains the intended production host.
+
+## 13. Open legal work
 
 - Confirm the production tile generation and distribution model.
 - Select imagery only after offline redistribution rights are written down.

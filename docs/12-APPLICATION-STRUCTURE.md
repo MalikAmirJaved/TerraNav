@@ -11,7 +11,7 @@ Related: [Architecture](05-SYSTEM-ARCHITECTURE.md) · [Technology](04-TECHNOLOGY
 
 ## 1. Purpose
 
-This document defines the planned React Native Expo project structure. The current spike uses `src/features/map-browse`, `src/features/settings`, `src/data`, `src/services/map`, `src/services/location`, `src/services/packages`, and `src/services/downloads`. City MBTiles files are generated locally under `assets/packages/` with `npm run tiles:cities` and packed into `assets/offline/` by `npm run catalog:build`. Those package files are gitignored. The app does not install a default city map. If no city street package is installed, startup opens Settings. Search, routing, and database folders have not been created.
+This document defines the planned React Native Expo project structure. The current spike uses `src/features/map-browse`, `src/features/settings`, `src/data`, `src/services/map`, `src/services/location`, `src/services/packages`, `src/services/regions`, and `src/services/downloads`. Label glyphs are packed into `assets/offline/map-labels.zip` by `npm run catalog:build`. The app does not install a default map. If no street package is installed, startup opens Settings. Search, routing, and database folders have not been created.
 
 ## 2. Design principles
 

@@ -45,6 +45,10 @@ export type InstalledPackage = {
   installedAt: string;
   localDirectoryUri: string;
   files: PackageFileManifest[];
+  center?: [number, number];
+  bounds?: [number, number, number, number];
+  kind?: 'city' | 'state' | 'country';
+  schema?: 'protomaps' | 'openmaptiles';
 };
 
 export type PackageRegistry = {

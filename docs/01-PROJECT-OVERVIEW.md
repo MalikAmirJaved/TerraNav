@@ -42,7 +42,7 @@ The first release audience is expected to be Android phone users. Broader device
 
 ## 4. Core use cases
 
-1. Download Islamabad, or another city, before travelling, then open the map in airplane mode.
+1. Download a city, state, or whole country before travelling, then open the map in airplane mode.
 2. Stand at a location and read precise latitude and longitude.
 3. Follow a live position marker while walking or driving with the screen on.
 4. Search for a neighbourhood, landmark, or street after the region is downloaded.

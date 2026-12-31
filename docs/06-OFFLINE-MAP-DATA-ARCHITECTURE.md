@@ -3,7 +3,7 @@
 **Document ID:** DOC-06  
 **Audience:** Architects, maps data engineers, mobile developers  
 **Last updated:** 2026-12-31  
-**Status:** Proposed production pipeline. Planetiler OpenMapTiles city packages for Islamabad, Lahore, and Karachi were generated and measured. A local catalog for those streets, shared label glyphs, and marketplace places was measured on 2026-12-31. The app does not install a default city map. Settings installs a selected city from packages included with the app.
+**Status:** Proposed production pipeline. Settings now downloads a selected city, state, or country as a local PMTiles extract. The app does not install a default map. Shared Noto Sans glyphs are still packed locally for offline labels.
 
 Related: [Technology](04-TECHNOLOGY-STACK.md) · [Architecture](05-SYSTEM-ARCHITECTURE.md) · [Database](11-DATABASE-AND-LOCAL-STORAGE.md) · [Licensing](26-LICENSING-AND-ATTRIBUTION.md) · [Performance](15-PERFORMANCE-AND-OPTIMIZATION.md) · [Risks](24-KNOWN-RISKS-AND-LIMITATIONS.md)
 
@@ -146,7 +146,7 @@ Update or Delete
 ```
 
 ### 9.1 Select region
-User chooses a catalog item. The app shows coverage, included layers, version, and size from metadata.
+User chooses a country, then a state or city, or the whole country, from `country-state-city`. The app estimates download size from the remote map archive before download.
 
 ### 9.2 Calculate required data
 The app checks free storage, already installed versions, and dependent assets such as style fonts. If routing or search is requested, those packages are included in the size calculation.

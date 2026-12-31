@@ -294,13 +294,14 @@ Candidates include local React state plus context, Zustand, or another small sto
 | Map rendering | MapLibre React Native | Emulator spike rendered local MBTiles; physical device still required |
 | Geographic data | OpenStreetMap | Recommended |
 | Vector schema | OpenMapTiles | Recommended |
-| Offline packaging | MBTiles | Islamabad spike package loaded on emulator; PMTiles not compared |
+| Offline packaging | PMTiles for downloaded regions | Emulator rendered a downloaded Lahore PMTiles file; MBTiles remains readable for older installs |
 | Local database | SQLite / expo-sqlite | Recommended, validate |
 | GPS | Platform location APIs / expo-location spike | Foreground spike only; ADR-014 unresolved |
 | Routing | Valhalla | Preferred evaluation candidate, unresolved |
 | Search | Local geocoding index | Unresolved implementation |
 | Compass | Native sensors / expo-sensors | Recommended, validate |
 | State management | To be evaluated | Unresolved |
-| Downloads | City install from packages included with the app | Emulator city search and Lahore install validated; production internet host still open |
+| Downloads | Internet extract of the selected city, state, or country | Emulator Lahore download validated; Punjab and Pakistan sizes estimated; TerraNav-owned host still open |
+| Region list | `country-state-city` | Emulator listed Pakistan states and Punjab cities |
 | Satellite | Separately licensed provider | Unresolved |
 | Terrain / 3D | Licensed DEM and building data | Unresolved |

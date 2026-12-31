@@ -8,24 +8,23 @@ The initial geographic focus is Pakistan. The architecture is intended to suppor
 
 **Phase 1 map spike is in progress.**
 
-The app is an Expo SDK 58 development build with MapLibre React Native. It does not include a default installed city map. If no city map is installed, the app opens Settings. Settings lets the user search and select a city, then install that city's street tiles, labels, and marketplace tiles from packages included with the app. After install, the map opens offline and shows live latitude and longitude.
+The app is an Expo SDK 58 development build with MapLibre React Native. It does not include a default installed map. If no street map is installed, the app opens Settings. Settings uses `country-state-city` so the user can search and select any country, then a state or city, or the whole country. Download fetches that area from the internet, stores a local PMTiles map, and then the map opens offline with live latitude and longitude.
 
-Search, routing, and a production package host are not implemented. A physical Android GNSS test is still required. Phase 1 is not complete.
+Search, routing, and a production package host owned by TerraNav are not implemented. A physical Android GNSS test is still required. Phase 1 is not complete.
 
 ## Run the map spike
 
-City MBTiles files and the download catalog are generated locally and are not stored in Git. Install the Planetiler Windows launcher under `tools/planetiler/`, then generate the city packages and catalog:
+Map label glyphs are packed locally and are not stored in Git. Generate the catalog so `assets/offline/map-labels.zip` exists:
 
 ```bash
 npm install
 npx uniwind generate-artifacts --css ./global.css --dts ./uniwind-types.d.ts
-npm run tiles:cities
 npm run catalog:build
 npx tsc --noEmit
 npm run android
 ```
 
-`npm run android` needs the Android SDK and a running emulator or USB device. MapLibre cannot run in Expo Go. `npm run catalog:build` also packs the city files into `assets/offline/` so Settings can install a selected city without a local catalog server.
+`npm run android` needs the Android SDK and a running emulator or USB device. MapLibre cannot run in Expo Go. The first map download needs internet. After the selected area is stored, map viewing does not need a catalog server.
 
 Expo web only shows a message that the native map requires a development build.
 

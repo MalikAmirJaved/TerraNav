@@ -2,7 +2,7 @@
 
 **Document ID:** DOC-24  
 **Audience:** Project owner, architects, project manager  
-**Last updated:** 2026-12-30
+**Last updated:** 2026-12-31
 
 Related: [Licensing](26-LICENSING-AND-ATTRIBUTION.md) · [Technology](04-TECHNOLOGY-STACK.md) · [Roadmap](17-DEVELOPMENT-ROADMAP.md) · [ADRs](19-ARCHITECTURAL-DECISION-RECORDS.md)
 
@@ -25,7 +25,9 @@ Related: [Licensing](26-LICENSING-AND-ATTRIBUTION.md) · [Technology](04-TECHNOL
 | LIM-006 | GNSS is unreliable indoors | Physical GNSS constraint |
 | LIM-007 | Android background location is permission-restricted and Play-policy restricted | Android and Play documentation |
 | LIM-008 | Phase 1 is incomplete: physical-device GNSS and a cold-start airplane-mode launch are unproven | Emulator spike on 2026-12-30 |
-| LIM-009 | Only the Islamabad spike MBTiles size is measured; battery and performance figures do not exist | Package measured at 7,213,056 bytes on 2026-12-30 |
+| LIM-009 | Battery and performance figures do not exist. Measured map files include the Islamabad spike MBTiles at 7,213,056 bytes and a downloaded Lahore PMTiles file at 9,214,077 bytes | Measurements on 2026-12-30 and 2026-12-31 |
+| LIM-011 | Region downloads currently depend on the public Protomaps daily planet URL, which may change | Protomaps download docs, checked 2026-12-31 |
+| LIM-012 | Market and shop markers only show what OpenStreetMap contributors tagged; Protomaps keeps POIs only in zoom-15 tiles, so they appear from zoom 14–15 | Muzaffarabad extract, 2026-12-31: 2 marketplaces |
 | LIM-010 | GraphHopper offline routing is no longer officially supported | GraphHopper README |
 
 ## 3. Risks requiring investigation

@@ -57,7 +57,7 @@ export async function readCurrentLocation(): Promise<
   try {
     const position = await Promise.race([
       Location.getCurrentPositionAsync({
-        accuracy: Location.Accuracy.Balanced,
+        accuracy: Location.Accuracy.High,
         mayShowUserSettingsDialog: true,
       }),
       new Promise<never>((_, reject) => {
@@ -98,15 +98,31 @@ export async function watchCurrentLocation(
     return null;
   }
 
+  // Show the device's last fix at once, so the screen is not stuck on
+  // "Searching" while GNSS warms up. A live fix replaces it.
+  let liveFixReceived = false;
+  Location.getLastKnownPositionAsync()
+    .then((lastKnown) => {
+      if (lastKnown && !liveFixReceived) {
+        onSample(toSample(lastKnown, 'LAST_KNOWN'));
+      }
+    })
+    .catch(() => {
+      // No cached fix; keep waiting for a live one.
+    });
+
   try {
     return await Location.watchPositionAsync(
       {
-        accuracy: Location.Accuracy.Balanced,
+        // High asks for GNSS. Balanced relies on Wi-Fi and cell positioning,
+        // which TerraNav cannot count on offline or in airplane mode.
+        accuracy: Location.Accuracy.High,
         distanceInterval: 1,
         timeInterval: 1000,
         mayShowUserSettingsDialog: true,
       },
       (position) => {
+        liveFixReceived = true;
         onSample(toSample(position, 'FUSED'));
       },
       (reason) => {

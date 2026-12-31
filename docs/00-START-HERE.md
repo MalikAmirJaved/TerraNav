@@ -43,12 +43,12 @@ Commercial online map products are useful when connected. They are a poor founda
 | Repository contents | Documentation plus an Expo SDK 58 development-build map spike |
 | Application source code | MapLibre local MBTiles screen, location service, Settings download screen, Uniwind chrome |
 | Expo project | Development build with MapLibre, `expo-location`, and `expo-file-system` |
-| Map data packages | No default city map is installed. Islamabad, Lahore, and Karachi packages are generated locally, packed into the app, and installed from Settings |
+| Map data packages | No default map is installed. Settings lists countries, states, and cities from `country-state-city` and downloads the selected area from the internet |
 | Database | Not created |
 | Tests | TypeScript check plus Android emulator map and location checks; no automated suite |
 | Release artifacts | Debug development APK only |
 
-The emulator spike is **not** Phase 1 completion. Physical-device GNSS in airplane mode is still required. City maps are installed from packages included with the app. A production internet package host is not implemented.
+The emulator spike is **not** Phase 1 completion. Physical-device GNSS in airplane mode is still required. Region maps are downloaded from the internet for the selected city, state, or country. A TerraNav-owned production package host is not implemented.
 
 See [18-IMPLEMENTATION-STATUS.md](18-IMPLEMENTATION-STATUS.md).
 
@@ -198,8 +198,8 @@ As of 2026-12-31:
 - An Android development build with MapLibre React Native 11.5.2 rendered a local Islamabad MBTiles package on an API 37 emulator.
 - The spike package measured 7,213,056 bytes.
 - The app ships without a default installed city map. With no city map installed, it opens Settings.
-- Settings shows a city search, Islamabad / Lahore / Karachi, street tiles, marketplace tiles, and measured sizes. The city list does not wait on a local catalog server.
-- After Lahore was installed from the packaged files, the emulator map showed Lahore streets, labels, marketplace markers, and live coordinates `Lat 33.684398 · Lon 73.047898 · ±100 m`.
+- Settings uses `country-state-city` for country, state, and city search. The user can download a city, a state, or a whole country.
+- After Lahore was downloaded, the emulator map showed Lahore streets and labels, plus live coordinates `Lat 33.684398 · Lon 73.047898 · ±100 m`.
 - Emulator location showed `Lat 33.684398 · Lon 73.047898 · ±100 m`. A fresh physical-device GNSS fix was not recorded.
 - No routing, search, or satellite provider has been accepted.
 - ADR-016 is `ACCEPTED`. Other ADRs remain `PROPOSED`.

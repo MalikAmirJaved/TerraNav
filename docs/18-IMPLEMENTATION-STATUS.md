@@ -56,8 +56,8 @@ Documentation `COMPLETED` means the files were written. It does not mean the pro
 | FEAT-001 | Offline street map viewing | TESTING | Mobile / Maps | Expo, MapLibre, local package | 2026-12-30 | Emulator rendered local MBTiles and panned after airplane mode |
 | FEAT-002 | GPS positioning | TESTING | GPS | Location permission, device APIs | 2026-12-30 | Foreground permission works; emulator delivered last-known only |
 | FEAT-003 | Coordinate display | TESTING | GPS / UI | FEAT-002 | 2026-12-30 | Spike screen showed lat/lon, accuracy, and last-known label |
-| FEAT-004 | Live location tracking | NOT STARTED | GPS | FEAT-002 | 2026-12-30 | None |
-| FEAT-005 | Map downloading | TESTING | Maps data | Catalog, storage, network | 2026-12-31 | With no installed map, the emulator opened Settings. City search found Lahore. Download installed Lahore streets, labels, and marketplaces from packages included with the app, with no catalog server running |
+| FEAT-004 | Live location tracking | TESTING | GPS | FEAT-002 | 2026-12-31 | Emulator: the watch kept updating when the GPS point moved; the map flew to the first live fix; My location recentered |
+| FEAT-005 | Map downloading | TESTING | Maps data | Region list, storage, network | 2026-12-31 | Settings listed countries, states, and cities from `country-state-city`. Lahore was downloaded from the internet as a 9,214,077-byte PMTiles file and opened offline |
 | FEAT-006 | Offline search | NOT STARTED | Maps data / Database | Search index | 2026-12-30 | None |
 | FEAT-007 | Saved places | NOT STARTED | Database / UI | Local database | 2026-12-30 | None |
 | FEAT-008 | Custom markers | NOT STARTED | Database / UI | Local database, map overlays | 2026-12-30 | None |
@@ -68,13 +68,13 @@ Documentation `COMPLETED` means the files were written. It does not mean the pro
 | FEAT-013 | Satellite imagery | NOT STARTED | Maps data | Licensed imagery | 2026-12-30 | None |
 | FEAT-014 | Terrain | NOT STARTED | Maps data | DEM package | 2026-12-30 | None |
 | FEAT-015 | 3D buildings | NOT STARTED | Maps / UI | Building data, device performance | 2026-12-30 | None |
-| FEAT-016 | Download management | TESTING | Maps data | FEAT-005 | 2026-12-31 | Settings shows city search, Download more city, plan sizes, installed cities, delete, and display toggles |
+| FEAT-016 | Download management | TESTING | Maps data | FEAT-005 | 2026-12-31 | Settings can choose City, State, or Whole country, show estimated size, and list installed maps |
 | FEAT-017 | Journey recording | NOT STARTED | GPS / Database | FEAT-004 | 2026-12-30 | None |
 | FEAT-018 | Reverse geocoding | NOT STARTED | Search | Search index | 2026-12-30 | None |
 | FEAT-019 | Coordinate search | NOT STARTED | Search | Map camera | 2026-12-30 | None |
 | FEAT-020 | Offline and GPS status | IN PROGRESS | UI | Package and location state | 2026-12-30 | Spike shows package and location messages; full status UI is incomplete |
-| FEAT-021 | Map attribution | TESTING | Maps / UI | License metadata | 2026-12-30 | Spike screen shows `© OpenMapTiles © OpenStreetMap contributors` |
-| FEAT-022 | Region catalog | TESTING | Maps data | Package metadata | 2026-12-31 | Bundled catalog v2 lists Islamabad, Lahore, and Karachi with street and marketplace package sizes |
+| FEAT-021 | Map attribution | TESTING | Maps / UI | License metadata | 2026-12-31 | Downloaded region maps show `© Protomaps © OpenStreetMap contributors` |
+| FEAT-022 | Region catalog | TESTING | Maps data | `country-state-city` | 2026-12-31 | Settings searched Pakistan, Punjab, and Lahore from the world country/state/city list |
 | FEAT-023 | Voice guidance | NOT STARTED | Navigation | FEAT-010 | 2026-12-30 | None |
 
 ## 5. Phase 1 spike evidence
@@ -116,6 +116,30 @@ Recorded on 2026-12-31:
 - Searching `Lahore` left only Lahore. Selecting it changed the shown sizes to street tiles 5.96 MB and marketplace tiles 31.7 KB.
 - Download installed Lahore streets, labels, and marketplaces from packages included with the app.
 - The map then showed Lahore streets, labels, marketplace markers, and live coordinates `Lat 33.684398 · Lon 73.047898 · ±100 m`.
+
+## 5.3 World region download evidence
+
+Recorded on 2026-12-31:
+
+- `npx tsc --noEmit` passed.
+- After app data was cleared, TerraNav opened Settings with City / State / Whole country, country search, and Pakistan already selectable from `country-state-city`.
+- Punjab listed its cities. Searching `Lahore` left Lahore. The city estimate was 8.70 MB and 1,734 tiles at zoom 0–15.
+- Download wrote `streets.pmtiles` at 9,214,077 bytes.
+- The map showed Lahore streets and labels, attribution `© Protomaps © OpenStreetMap contributors`, and live coordinates `Lat 33.684398 · Lon 73.047898 · ±100 m`.
+- Whole-country Pakistan estimated 23.85 MB at zoom 0–10. Punjab estimated 54.10 MB at zoom 0–12. Those two estimates were not fully downloaded in this run.
+- A physical-device download and airplane-mode cold start were not tested.
+
+## 5.4 Location and market display fixes
+
+Recorded on 2026-12-31 with the downloaded Muzaffarabad map (`city-PK-JK-muzaffar-b-d`, 1,858 tiles, zoom 0–15):
+
+- Cause of "Searching for a location fix…" on the emulator: the watch asked for `Accuracy.Balanced`, and the emulator's fused provider sent no new fix for that request. A second bug ended the watch after the first fix: the effect depended on `locationStatus` and removed the subscription when it changed to `ready`.
+- Fix: the watch now asks for `Accuracy.High` (GNSS, which does not need Wi-Fi or cell data offline), shows the last known fix at once, and restarts only on a retry counter.
+- With `adb emu geo fix 73.4677 34.3648` the screen showed `Lat 34.364800 · Lon 73.467698 · ±5 m` and the map flew to the user. Moving the point to 73.4611, 34.3584 updated the coordinates. A point in Islamabad showed the warning that the user is outside the downloaded map.
+- Cause of missing markets: the Protomaps `pois` layer holds POIs only in zoom-15 tiles. OpenStreetMap has two `marketplace` POIs in this extract (Sulehriya Market, Saif Plaza Gojra; `min_zoom` 16). The map opened at zoom 12, and the style had no POI labels.
+- Fix: city maps open at zoom 14, the map flies to the user at zoom 16, and the style shows and labels `marketplace`, `mall`, `supermarket`, `department_store`, `convenience`, and `general` from zoom 14. Both Muzaffarabad marketplaces were seen labeled on the emulator.
+- The basemap style now colors land use by kind, draws a road hierarchy with casings, and extrudes buildings by `height` from zoom 15.
+- A physical-device airplane-mode run of these changes was not done.
 
 ## 6. Hello World evidence
 

@@ -102,7 +102,7 @@ MapPackageManifest
 **Validation:** checksum, size, type, version, readable payload.  
 **Errors:** `PACKAGE_INVALID`, `STORAGE_INSUFFICIENT`.
 
-No production download URL is standardized yet. The current spike ships catalog v2 metadata in the app, with `cities[]` plus packages whose `type` values are `STREET`, `LABELS`, and `MARKETPLACES`. Settings lists those cities and measured sizes, then installs the selected packages from files included with the app.
+No TerraNav-owned production download URL is standardized yet. The current spike lists countries, states, and cities from `country-state-city`, estimates the selected area, and downloads a local PMTiles street map plus shared label glyphs when labels are not already installed.
 
 ## 6. Saved place
 

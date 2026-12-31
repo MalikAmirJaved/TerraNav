@@ -9,10 +9,12 @@ import {
   TextInput,
   View,
 } from 'react-native';
+import type { ICity, ICountry, IState } from 'country-state-city';
 
-import { OFFLINE_CATALOG } from '../../data/offlineCatalog';
-import { findCatalogPackage } from '../../services/downloads/catalogService';
-import { installOfflinePackage } from '../../services/downloads/installService';
+import {
+  downloadRegionMap,
+  estimateRegionDownload,
+} from '../../services/downloads/regionDownloadService';
 import { removeCatalogPackage } from '../../services/downloads/downloadService';
 import {
   findInstalled,
@@ -20,11 +22,20 @@ import {
   readRegistry,
   updateRegistry,
 } from '../../services/packages/packageRegistry';
-import type {
-  CatalogCity,
-  DownloadProgress,
-  PackageRegistry,
-} from '../../types/packages';
+import {
+  getCountry,
+  getState,
+  listCities,
+  listCountries,
+  listStates,
+} from '../../services/regions/regionCatalog';
+import {
+  buildCitySelection,
+  buildCountrySelection,
+  buildStateSelection,
+} from '../../services/regions/regionBounds';
+import type { DownloadProgress, InstalledPackage, PackageRegistry } from '../../types/packages';
+import type { DownloadAreaKind, RegionEstimate, RegionSelection } from '../../types/regions';
 
 type SettingsScreenProps = {
   onBack: () => void;
@@ -40,15 +51,55 @@ function formatBytes(bytes: number): string {
   return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
 }
 
-export function SettingsScreen({ onBack }: SettingsScreenProps) {
-  const catalog = OFFLINE_CATALOG;
-  const [registry, setRegistry] = useState<PackageRegistry | null>(null);
-  const [cityQuery, setCityQuery] = useState('');
-  const [selectedCityId, setSelectedCityId] = useState<string | null>(
-    catalog.cities[0]?.cityId ?? null,
+function ResultList<T extends { name: string }>({
+  items,
+  selectedName,
+  onSelect,
+}: {
+  items: T[];
+  selectedName?: string | null;
+  onSelect: (item: T) => void;
+}) {
+  if (items.length === 0) {
+    return <Text className="mt-2 text-sm text-slate-600">No matches.</Text>;
+  }
+
+  return (
+    <View className="mt-3">
+      {items.slice(0, 40).map((item) => {
+        const selected = item.name === selectedName;
+        return (
+          <Pressable
+            key={`${item.name}-${'isoCode' in item ? String((item as { isoCode?: string }).isoCode ?? '') : ''}`}
+            className={`mb-2 rounded-xl px-3 py-3 ${selected ? 'bg-slate-900' : 'bg-slate-100'}`}
+            onPress={() => onSelect(item)}
+          >
+            <Text className={`text-sm font-semibold ${selected ? 'text-white' : 'text-slate-900'}`}>
+              {item.name}
+            </Text>
+          </Pressable>
+        );
+      })}
+      {items.length > 40 ? (
+        <Text className="text-xs text-slate-500">
+          Showing 40 of {items.length}. Type more of the name to narrow the list.
+        </Text>
+      ) : null}
+    </View>
   );
-  const [wantStreets, setWantStreets] = useState(true);
-  const [wantMarketplaces, setWantMarketplaces] = useState(true);
+}
+
+export function SettingsScreen({ onBack }: SettingsScreenProps) {
+  const [registry, setRegistry] = useState<PackageRegistry | null>(null);
+  const [areaKind, setAreaKind] = useState<DownloadAreaKind>('city');
+  const [countryQuery, setCountryQuery] = useState('');
+  const [stateQuery, setStateQuery] = useState('');
+  const [cityQuery, setCityQuery] = useState('');
+  const [countryCode, setCountryCode] = useState('PK');
+  const [stateCode, setStateCode] = useState<string | null>(null);
+  const [cityName, setCityName] = useState<string | null>(null);
+  const [estimate, setEstimate] = useState<RegionEstimate | null>(null);
+  const [estimating, setEstimating] = useState(false);
   const [activeDownloadId, setActiveDownloadId] = useState<string | null>(null);
   const [progress, setProgress] = useState<DownloadProgress | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
@@ -60,6 +111,69 @@ export function SettingsScreen({ onBack }: SettingsScreenProps) {
   }, []);
 
   const canOpenMap = registry ? hasInstalledStreetMap(registry) : false;
+  const selectedCountry = getCountry(countryCode) ?? null;
+  const selectedState =
+    selectedCountry && stateCode ? getState(selectedCountry.isoCode, stateCode) ?? null : null;
+  const countries = useMemo(() => {
+    const matches = listCountries(countryQuery);
+    if (!selectedCountry || countryQuery.trim()) {
+      return matches;
+    }
+    return [
+      selectedCountry,
+      ...matches.filter((country) => country.isoCode !== selectedCountry.isoCode),
+    ];
+  }, [countryQuery, selectedCountry]);
+  const states = useMemo(() => {
+    if (!selectedCountry) {
+      return [];
+    }
+    const matches = listStates(selectedCountry.isoCode, stateQuery);
+    if (!selectedState || stateQuery.trim()) {
+      return matches;
+    }
+    return [
+      selectedState,
+      ...matches.filter((state) => state.isoCode !== selectedState.isoCode),
+    ];
+  }, [selectedCountry, selectedState, stateQuery]);
+  const cities = useMemo(
+    () =>
+      selectedCountry && selectedState
+        ? listCities(selectedCountry.isoCode, selectedState.isoCode, cityQuery)
+        : [],
+    [cityQuery, selectedCountry, selectedState],
+  );
+  const selectedCity =
+    cities.find((city) => city.name === cityName) ??
+    (selectedCountry && selectedState && cityName
+      ? listCities(selectedCountry.isoCode, selectedState.isoCode).find(
+          (city) => city.name === cityName,
+        ) ?? null
+      : null);
+
+  const selection = useMemo<RegionSelection | null>(() => {
+    try {
+      if (!selectedCountry) {
+        return null;
+      }
+      if (areaKind === 'country') {
+        return buildCountrySelection(selectedCountry);
+      }
+      if (!selectedState) {
+        return null;
+      }
+      if (areaKind === 'state') {
+        return buildStateSelection(selectedCountry, selectedState);
+      }
+      if (!selectedCity) {
+        return null;
+      }
+      return buildCitySelection(selectedCountry, selectedState, selectedCity);
+    } catch (error) {
+      return null;
+    }
+  }, [areaKind, selectedCity, selectedCountry, selectedState]);
 
   useEffect(() => {
     const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
@@ -77,135 +191,83 @@ export function SettingsScreen({ onBack }: SettingsScreenProps) {
     void refreshRegistry();
   }, [refreshRegistry]);
 
-  const visibleCities = useMemo(() => {
-    const query = cityQuery.trim().toLowerCase();
-    if (!query) {
-      return catalog.cities;
-    }
-    return catalog.cities.filter((city) => city.name.toLowerCase().includes(query));
-  }, [catalog.cities, cityQuery]);
-
   useEffect(() => {
-    if (
-      visibleCities.length > 0 &&
-      !visibleCities.some((city) => city.cityId === selectedCityId)
-    ) {
-      setSelectedCityId(visibleCities[0].cityId);
+    if (!selection) {
+      setEstimate(null);
+      return;
     }
-  }, [selectedCityId, visibleCities]);
 
-  const selectedCity = useMemo(
-    () => catalog.cities.find((city) => city.cityId === selectedCityId) ?? null,
-    [catalog.cities, selectedCityId],
+    let cancelled = false;
+    setEstimating(true);
+    setActionError(null);
+    const labelsInstalled = Boolean(registry && findInstalled(registry, 'map-labels'));
+    estimateRegionDownload(selection, labelsInstalled)
+      .then((next) => {
+        if (!cancelled) {
+          setEstimate(next);
+        }
+      })
+      .catch((error: unknown) => {
+        if (!cancelled) {
+          setEstimate(null);
+          setActionError(
+            error instanceof Error
+              ? error.message
+              : 'The download size could not be checked.',
+          );
+        }
+      })
+      .finally(() => {
+        if (!cancelled) {
+          setEstimating(false);
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [registry, selection]);
+
+  const installedMaps = useMemo(
+    () => registry?.installed.filter((item) => item.type === 'STREET') ?? [],
+    [registry],
   );
-
-  const streetPackage = selectedCity
-    ? findCatalogPackage(catalog, selectedCity.streetPackageId)
-    : undefined;
-  const marketplacePackage = selectedCity
-    ? findCatalogPackage(catalog, selectedCity.marketplacePackageId)
-    : undefined;
-  const labelsPackage = selectedCity
-    ? findCatalogPackage(catalog, selectedCity.labelsPackageId)
-    : undefined;
-
-  const streetInstalled = Boolean(
-    registry && streetPackage && findInstalled(registry, streetPackage.packageId),
-  );
-  const marketplaceInstalled = Boolean(
-    registry &&
-      marketplacePackage &&
-      findInstalled(registry, marketplacePackage.packageId),
-  );
-  const labelsNeeded = Boolean(
-    wantStreets &&
-      labelsPackage &&
-      registry &&
-      !findInstalled(registry, labelsPackage.packageId),
-  );
-
-  const selectedBytes =
-    (wantStreets && streetPackage && !streetInstalled ? streetPackage.bytes : 0) +
-    (labelsNeeded && labelsPackage ? labelsPackage.bytes : 0) +
-    (wantMarketplaces && marketplacePackage && !marketplaceInstalled
-      ? marketplacePackage.bytes
-      : 0);
-
   const installedBytes = useMemo(
     () => registry?.installed.reduce((sum, item) => sum + item.bytes, 0) ?? 0,
     [registry],
   );
+  const alreadyInstalled = Boolean(
+    registry && selection && findInstalled(registry, selection.regionId),
+  );
 
-  const installedCities = useMemo(() => {
-    if (!registry) {
-      return [];
-    }
-    return catalog.cities.filter((city) =>
-      Boolean(findInstalled(registry, city.streetPackageId)),
-    );
-  }, [catalog.cities, registry]);
-
-  async function downloadSelectedPlans() {
-    if (!registry || !selectedCity) {
-      return;
-    }
-    if (!wantStreets && !wantMarketplaces) {
-      setActionError('Select street tiles, marketplace tiles, or both.');
-      return;
-    }
-
-    const packagesToDownload = [];
-    if (wantStreets && streetPackage && !findInstalled(registry, streetPackage.packageId)) {
-      packagesToDownload.push(streetPackage);
-    }
-    if (wantStreets && labelsPackage && !findInstalled(registry, labelsPackage.packageId)) {
-      packagesToDownload.push(labelsPackage);
-    }
-    if (
-      wantMarketplaces &&
-      marketplacePackage &&
-      !findInstalled(registry, marketplacePackage.packageId)
-    ) {
-      packagesToDownload.push(marketplacePackage);
-    }
-
-    if (packagesToDownload.length === 0) {
-      const next = await updateRegistry((current) => ({
-        ...current,
-        activeCityId: selectedCity.cityId,
-      }));
-      setRegistry(next);
-      if (hasInstalledStreetMap(next)) {
-        onBack();
-      }
+  async function handleDownload() {
+    if (!selection) {
+      setActionError('Select a country, then a state or city.');
       return;
     }
 
     setActionError(null);
+    setActiveDownloadId(selection.regionId);
     try {
-      for (const catalogPackage of packagesToDownload) {
-        setActiveDownloadId(catalogPackage.packageId);
-        setProgress({
-          packageId: catalogPackage.packageId,
-          bytesWritten: 0,
-          bytesTotal: catalogPackage.bytes,
-          fileIndex: 0,
-          fileCount: catalogPackage.files.length,
-        });
-        await installOfflinePackage(catalogPackage, setProgress);
+      if (alreadyInstalled) {
+        const next = await updateRegistry((current) => ({
+          ...current,
+          activeCityId: selection.regionId,
+        }));
+        setRegistry(next);
+        onBack();
+        return;
       }
 
-      const next = await updateRegistry((current) => ({
-        ...current,
-        activeCityId: selectedCity.cityId,
-      }));
+      await downloadRegionMap(selection, setProgress);
+      const next = await readRegistry();
       setRegistry(next);
       if (hasInstalledStreetMap(next)) {
         onBack();
       }
     } catch (error) {
       setActionError(
-        error instanceof Error ? error.message : 'The city map could not be installed.',
+        error instanceof Error ? error.message : 'The selected map could not be downloaded.',
       );
       await refreshRegistry();
     } finally {
@@ -214,13 +276,12 @@ export function SettingsScreen({ onBack }: SettingsScreenProps) {
     }
   }
 
-  async function handleDeleteCity(city: CatalogCity) {
+  async function handleDelete(item: InstalledPackage) {
     setActionError(null);
     try {
-      await removeCatalogPackage(city.streetPackageId);
-      await removeCatalogPackage(city.marketplacePackageId);
+      await removeCatalogPackage(item.packageId);
       const next = await readRegistry();
-      const remainingStreet = next.installed.find((item) => item.type === 'STREET');
+      const remainingStreet = next.installed.find((entry) => entry.type === 'STREET');
       const updated = await updateRegistry((current) => ({
         ...current,
         activeCityId: remainingStreet?.regionId ?? null,
@@ -228,15 +289,15 @@ export function SettingsScreen({ onBack }: SettingsScreenProps) {
       setRegistry(updated);
     } catch (error) {
       setActionError(
-        error instanceof Error ? error.message : 'The city map could not be deleted.',
+        error instanceof Error ? error.message : 'The downloaded map could not be deleted.',
       );
     }
   }
 
-  async function handleUseCity(city: CatalogCity) {
+  async function handleOpen(item: InstalledPackage) {
     const next = await updateRegistry((current) => ({
       ...current,
-      activeCityId: city.cityId,
+      activeCityId: item.regionId,
     }));
     setRegistry(next);
     onBack();
@@ -259,6 +320,27 @@ export function SettingsScreen({ onBack }: SettingsScreenProps) {
       ? Math.min(100, Math.round((progress.bytesWritten / progress.bytesTotal) * 100))
       : 0;
 
+  function selectCountry(country: ICountry) {
+    setCountryCode(country.isoCode);
+    setStateCode(null);
+    setCityName(null);
+    setCountryQuery('');
+    setStateQuery('');
+    setCityQuery('');
+  }
+
+  function selectState(state: IState) {
+    setStateCode(state.isoCode);
+    setCityName(null);
+    setStateQuery('');
+    setCityQuery('');
+  }
+
+  function selectCity(city: ICity) {
+    setCityName(city.name);
+    setCityQuery('');
+  }
+
   return (
     <View className="flex-1 bg-slate-100">
       <StatusBar style="dark" />
@@ -270,98 +352,138 @@ export function SettingsScreen({ onBack }: SettingsScreenProps) {
         ) : null}
         <Text className="text-2xl font-bold text-slate-900">Settings</Text>
         <Text className="mt-1 text-sm text-slate-600">
-          Search for a city, download its map, then use TerraNav offline.
+          Select a city, state, or country, download its map, then use TerraNav offline.
         </Text>
       </View>
 
       <ScrollView className="flex-1" contentContainerClassName="px-4 py-4 pb-10">
         <View className="rounded-2xl bg-white px-4 py-4">
-          <Text className="text-base font-semibold text-slate-900">Download more city</Text>
+          <Text className="text-base font-semibold text-slate-900">Download map</Text>
           <Text className="mt-1 text-sm text-slate-600">
-            Search and select a city, choose street tiles or marketplace tiles, then download.
+            Search the world list, choose the area, then download. Internet is used only for this download.
           </Text>
 
-          <TextInput
-            className="mt-4 rounded-xl bg-slate-100 px-4 py-3 text-sm text-slate-900"
-            placeholder="Search city"
-            placeholderTextColor="#64748b"
-            value={cityQuery}
-            onChangeText={setCityQuery}
-          />
-
-          <View className="mt-4 flex-row flex-wrap">
-            {visibleCities.map((city) => {
-              const selected = city.cityId === selectedCityId;
+          <Text className="mt-4 text-sm font-semibold text-slate-900">Download area</Text>
+          <View className="mt-3 flex-row flex-wrap">
+            {([
+              ['city', 'City'],
+              ['state', 'State'],
+              ['country', 'Whole country'],
+            ] as Array<[DownloadAreaKind, string]>).map(([kind, label]) => {
+              const selected = areaKind === kind;
               return (
                 <Pressable
-                  key={city.cityId}
+                  key={kind}
                   className={`mb-2 mr-2 rounded-full px-4 py-2 ${
                     selected ? 'bg-slate-900' : 'bg-slate-200'
                   }`}
-                  onPress={() => setSelectedCityId(city.cityId)}
+                  onPress={() => setAreaKind(kind)}
                 >
                   <Text
                     className={`text-sm font-semibold ${
                       selected ? 'text-white' : 'text-slate-900'
                     }`}
                   >
-                    {city.name}
+                    {label}
                   </Text>
                 </Pressable>
               );
             })}
           </View>
-          {visibleCities.length === 0 ? (
-            <Text className="mt-2 text-sm text-slate-600">No city matches that search.</Text>
+
+          <Text className="mt-2 text-sm font-semibold text-slate-900">Country</Text>
+          <TextInput
+            className="mt-2 rounded-xl bg-slate-100 px-4 py-3 text-sm text-slate-900"
+            placeholder="Search country"
+            placeholderTextColor="#64748b"
+            value={countryQuery}
+            onChangeText={setCountryQuery}
+          />
+          {selectedCountry ? (
+            <Text className="mt-2 text-sm text-slate-700">
+              Selected country: {selectedCountry.name}
+            </Text>
+          ) : null}
+          {!selectedCountry || countryQuery.trim() ? (
+            <ResultList
+              items={countries}
+              selectedName={selectedCountry?.name}
+              onSelect={selectCountry}
+            />
           ) : null}
 
-          {selectedCity ? (
-            <View className="mt-2">
-              <Text className="text-sm font-semibold text-slate-900">Map plan</Text>
-              <Pressable
-                className="mt-3 flex-row items-center justify-between"
-                onPress={() => setWantStreets((value) => !value)}
-              >
-                <View className="flex-1 pr-3">
-                  <Text className="text-sm text-slate-800">Street tiles</Text>
-                  <Text className="text-xs text-slate-500">
-                    {streetPackage
-                      ? streetInstalled
-                        ? `Already installed · ${formatBytes(streetPackage.bytes)}`
-                        : formatBytes(streetPackage.bytes)
-                      : 'Size unavailable'}
-                    {labelsNeeded && labelsPackage
-                      ? ` + labels ${formatBytes(labelsPackage.bytes)}`
-                      : ''}
-                  </Text>
-                </View>
-                <Switch value={wantStreets} onValueChange={setWantStreets} />
-              </Pressable>
-              <Pressable
-                className="mt-3 flex-row items-center justify-between"
-                onPress={() => setWantMarketplaces((value) => !value)}
-              >
-                <View className="flex-1 pr-3">
-                  <Text className="text-sm text-slate-800">Marketplace tiles</Text>
-                  <Text className="text-xs text-slate-500">
-                    {marketplacePackage
-                      ? marketplaceInstalled
-                        ? `Already installed · ${formatBytes(marketplacePackage.bytes)}`
-                        : formatBytes(marketplacePackage.bytes)
-                      : 'Size unavailable'}
-                  </Text>
-                </View>
-                <Switch
-                  value={wantMarketplaces}
-                  onValueChange={setWantMarketplaces}
+          {areaKind !== 'country' ? (
+            <>
+              <Text className="mt-2 text-sm font-semibold text-slate-900">State</Text>
+              <TextInput
+                className="mt-2 rounded-xl bg-slate-100 px-4 py-3 text-sm text-slate-900"
+                placeholder="Search state"
+                placeholderTextColor="#64748b"
+                value={stateQuery}
+                onChangeText={setStateQuery}
+              />
+              {selectedState ? (
+                <Text className="mt-2 text-sm text-slate-700">
+                  Selected state: {selectedState.name}
+                </Text>
+              ) : null}
+              {!selectedState || stateQuery.trim() ? (
+                <ResultList
+                  items={states}
+                  selectedName={selectedState?.name}
+                  onSelect={selectState}
                 />
-              </Pressable>
-              <Text className="mt-3 text-sm text-slate-700">
-                Download size {formatBytes(selectedBytes)}
+              ) : null}
+            </>
+          ) : null}
+
+          {areaKind === 'city' ? (
+            <>
+              <Text className="mt-2 text-sm font-semibold text-slate-900">City</Text>
+              <TextInput
+                className="mt-2 rounded-xl bg-slate-100 px-4 py-3 text-sm text-slate-900"
+                placeholder="Search city"
+                placeholderTextColor="#64748b"
+                value={cityQuery}
+                onChangeText={setCityQuery}
+              />
+              {selectedCity ? (
+                <Text className="mt-2 text-sm text-slate-700">
+                  Selected city: {selectedCity.name}
+                </Text>
+              ) : null}
+              {selectedState && (!selectedCity || cityQuery.trim()) ? (
+                <ResultList
+                  items={cities}
+                  selectedName={selectedCity?.name}
+                  onSelect={selectCity}
+                />
+              ) : !selectedState ? (
+                <Text className="mt-2 text-sm text-slate-600">Select a state to list its cities.</Text>
+              ) : null}
+            </>
+          ) : null}
+
+          {selection ? (
+            <View className="mt-4">
+              <Text className="text-sm font-semibold text-slate-900">{selection.name}</Text>
+              <Text className="mt-1 text-xs text-slate-500">
+                {estimating
+                  ? 'Checking download size…'
+                  : estimate
+                    ? alreadyInstalled
+                      ? 'Already downloaded'
+                      : `Download size ${formatBytes(estimate.totalBytes)} · ${estimate.tileCount} tiles · zoom 0–${estimate.maxZoom}`
+                    : 'Download size unavailable'}
               </Text>
+              {estimate && estimate.labelsBytes > 0 ? (
+                <Text className="mt-1 text-xs text-slate-500">
+                  Includes map labels {formatBytes(estimate.labelsBytes)}
+                </Text>
+              ) : null}
               {downloading ? (
                 <Text className="mt-2 text-sm text-slate-700">
-                  Installing {percent}% · {progress?.packageId}
+                  Downloading {percent}% · {progress?.packageId}
                 </Text>
               ) : null}
               {actionError ? (
@@ -369,53 +491,59 @@ export function SettingsScreen({ onBack }: SettingsScreenProps) {
               ) : null}
               <Pressable
                 className={`mt-4 self-start rounded-full px-4 py-2 ${
-                  downloading || (!selectedCity || (!wantStreets && !wantMarketplaces))
-                    ? 'bg-slate-300'
-                    : 'bg-slate-900'
+                  downloading || !selection ? 'bg-slate-300' : 'bg-slate-900'
                 }`}
-                disabled={
-                  downloading || !selectedCity || (!wantStreets && !wantMarketplaces)
-                }
+                disabled={downloading || !selection}
                 onPress={() => {
-                  void downloadSelectedPlans();
+                  void handleDownload();
                 }}
               >
-                <Text className="text-sm font-semibold text-white">Download</Text>
+                <Text className="text-sm font-semibold text-white">
+                  {alreadyInstalled ? 'Open map' : 'Download'}
+                </Text>
               </Pressable>
             </View>
+          ) : (
+            <Text className="mt-4 text-sm text-slate-600">
+              {areaKind === 'country'
+                ? 'Select a country to download.'
+                : areaKind === 'state'
+                  ? 'Select a country and state to download.'
+                  : 'Select a country, state, and city to download.'}
+            </Text>
+          )}
+          {!selection && actionError ? (
+            <Text className="mt-2 text-sm text-red-700">{actionError}</Text>
           ) : null}
         </View>
 
         <View className="mt-4 rounded-2xl bg-white px-4 py-4">
-          <Text className="text-base font-semibold text-slate-900">Installed cities</Text>
+          <Text className="text-base font-semibold text-slate-900">Installed maps</Text>
           <Text className="mt-2 text-xs text-slate-500">
             Installed downloads use {formatBytes(installedBytes)}.
           </Text>
-          {installedCities.length === 0 ? (
+          {installedMaps.length === 0 ? (
             <Text className="mt-3 text-sm text-slate-600">
-              No city map is downloaded yet.
+              No map is downloaded yet.
             </Text>
           ) : (
-            installedCities.map((city) => {
-              const marketplaceInstalled = registry
-                ? Boolean(findInstalled(registry, city.marketplacePackageId))
-                : false;
-              const active = registry?.activeCityId === city.cityId;
+            installedMaps.map((item) => {
+              const active = registry?.activeCityId === item.regionId;
               return (
-                <View key={city.cityId} className="mt-3 rounded-xl bg-slate-50 px-3 py-3">
+                <View key={item.packageId} className="mt-3 rounded-xl bg-slate-50 px-3 py-3">
                   <Text className="text-sm font-semibold text-slate-900">
-                    {city.name}
+                    {item.name}
                     {active ? ' · showing on map' : ''}
                   </Text>
                   <Text className="mt-1 text-xs text-slate-500">
-                    Street tiles
-                    {marketplaceInstalled ? ' · marketplace tiles' : ''}
+                    {formatBytes(item.bytes)}
+                    {item.kind ? ` · ${item.kind}` : ''}
                   </Text>
                   <View className="mt-3 flex-row">
                     <Pressable
                       className="rounded-full bg-slate-900 px-4 py-2"
                       onPress={() => {
-                        void handleUseCity(city);
+                        void handleOpen(item);
                       }}
                     >
                       <Text className="text-sm font-semibold text-white">Open map</Text>
@@ -423,7 +551,7 @@ export function SettingsScreen({ onBack }: SettingsScreenProps) {
                     <Pressable
                       className="ml-2 rounded-full bg-slate-200 px-4 py-2"
                       onPress={() => {
-                        void handleDeleteCity(city);
+                        void handleDelete(item);
                       }}
                     >
                       <Text className="text-sm font-semibold text-slate-900">Delete</Text>

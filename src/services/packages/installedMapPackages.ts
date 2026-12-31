@@ -1,7 +1,7 @@
 import type { FeatureCollection } from 'geojson';
 import { File } from 'expo-file-system';
 
-import { toMbtilesUrl } from '../map/streetStyle';
+import { toMbtilesUrl, toPmtilesUrl } from '../map/streetStyle';
 import {
   LABELS_PACKAGE_ID,
   type InstalledPackage,
@@ -14,12 +14,17 @@ import {
 } from './packageRegistry';
 
 export type ActiveMapPackages = {
+  mapUrl: string | null;
   mbtilesUrl: string | null;
   glyphsUrl: string | null;
   marketplaces: FeatureCollection | null;
   cityId: string | null;
   cityName: string | null;
+  cityCenter: [number, number] | null;
+  cityBounds: [number, number, number, number] | null;
+  mapKind: 'city' | 'state' | 'country' | null;
   streetFileName: string | null;
+  schema: 'protomaps' | 'openmaptiles';
   labelsInstalled: boolean;
   marketplacesInstalled: boolean;
 };
@@ -48,8 +53,13 @@ export async function loadActiveMapPackages(
       ? getPackageFile(downloadedStreets.packageId, fileName)
       : null;
 
-  const mbtilesUrl =
-    streetFile?.exists && fileName ? toMbtilesUrl(streetFile.uri) : null;
+  const isPmtiles = Boolean(fileName?.endsWith('.pmtiles'));
+  const mapUrl =
+    streetFile?.exists && fileName
+      ? isPmtiles
+        ? toPmtilesUrl(streetFile.uri)
+        : toMbtilesUrl(streetFile.uri)
+      : null;
 
   const labelsPackage =
     findInstalled(registry, LABELS_PACKAGE_ID) ??
@@ -81,13 +91,18 @@ export async function loadActiveMapPackages(
   }
 
   return {
-    mbtilesUrl,
+    mapUrl,
+    mbtilesUrl: isPmtiles ? null : mapUrl,
     glyphsUrl,
     marketplaces,
     cityId: downloadedStreets?.regionId ?? null,
     cityName: downloadedStreets?.name.replace(/ street tiles$/i, '') ?? null,
+    cityCenter: downloadedStreets?.center ?? null,
+    cityBounds: downloadedStreets?.bounds ?? null,
+    mapKind: downloadedStreets?.kind ?? null,
     streetFileName: fileName,
+    schema: isPmtiles || downloadedStreets?.schema === 'protomaps' ? 'protomaps' : 'openmaptiles',
     labelsInstalled: Boolean(glyphsUrl),
-    marketplacesInstalled: Boolean(marketplaces),
+    marketplacesInstalled: Boolean(marketplaces) || isPmtiles,
   };
 }
