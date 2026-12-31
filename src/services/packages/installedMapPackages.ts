@@ -4,18 +4,22 @@ import { File } from 'expo-file-system';
 import { toMbtilesUrl } from '../map/streetStyle';
 import {
   LABELS_PACKAGE_ID,
-  MARKETPLACES_PACKAGE_ID,
-  STREET_PACKAGE_ID,
+  type InstalledPackage,
   type PackageRegistry,
 } from '../../types/packages';
-import { loadBundledStreetPackage } from './bundledStreetPackage';
-import { findInstalled, getPackageFile } from './packageRegistry';
+import {
+  findInstalled,
+  findInstalledStreet,
+  getPackageFile,
+} from './packageRegistry';
 
 export type ActiveMapPackages = {
-  mbtilesUrl: string;
+  mbtilesUrl: string | null;
   glyphsUrl: string | null;
   marketplaces: FeatureCollection | null;
-  streetSource: 'downloaded' | 'bundled';
+  cityId: string | null;
+  cityName: string | null;
+  streetFileName: string | null;
   labelsInstalled: boolean;
   marketplacesInstalled: boolean;
 };
@@ -30,40 +34,49 @@ function glyphsDirectoryUrl(packageId: string): string | null {
   return `${glyphsRootUri}/{fontstack}/{range}.pbf`;
 }
 
+function streetFileName(installed: InstalledPackage): string | null {
+  return installed.files[0]?.relativePath ?? null;
+}
+
 export async function loadActiveMapPackages(
   registry: PackageRegistry,
 ): Promise<ActiveMapPackages> {
-  const downloadedStreets = findInstalled(registry, STREET_PACKAGE_ID);
-  const streetFile = downloadedStreets
-    ? getPackageFile(STREET_PACKAGE_ID, 'islamabad-streets.mbtiles')
+  const downloadedStreets = findInstalledStreet(registry);
+  const fileName = downloadedStreets ? streetFileName(downloadedStreets) : null;
+  const streetFile =
+    downloadedStreets && fileName
+      ? getPackageFile(downloadedStreets.packageId, fileName)
+      : null;
+
+  const mbtilesUrl =
+    streetFile?.exists && fileName ? toMbtilesUrl(streetFile.uri) : null;
+
+  const labelsPackage =
+    findInstalled(registry, LABELS_PACKAGE_ID) ??
+    registry.installed.find((item) => item.type === 'LABELS');
+  const glyphsUrl = labelsPackage
+    ? glyphsDirectoryUrl(labelsPackage.packageId)
     : null;
 
-  let mbtilesUrl: string;
-  let streetSource: ActiveMapPackages['streetSource'];
+  const marketplacePackage = downloadedStreets
+    ? registry.installed.find(
+        (item) =>
+          item.type === 'MARKETPLACES' &&
+          item.regionId === downloadedStreets.regionId,
+      )
+    : undefined;
 
-  if (streetFile?.exists) {
-    mbtilesUrl = toMbtilesUrl(streetFile.uri);
-    streetSource = 'downloaded';
-  } else {
-    const bundled = await loadBundledStreetPackage();
-    mbtilesUrl = bundled.mbtilesUrl;
-    streetSource = 'bundled';
-  }
-
-  const labelsInstalled = Boolean(findInstalled(registry, LABELS_PACKAGE_ID));
-  const glyphsUrl = labelsInstalled ? glyphsDirectoryUrl(LABELS_PACKAGE_ID) : null;
-
-  const marketplacesInstalled = Boolean(
-    findInstalled(registry, MARKETPLACES_PACKAGE_ID),
-  );
   let marketplaces: FeatureCollection | null = null;
-  if (marketplacesInstalled) {
-    const marketplaceFile: File = getPackageFile(
-      MARKETPLACES_PACKAGE_ID,
-      'islamabad-marketplaces.geojson',
-    );
-    if (marketplaceFile.exists) {
-      marketplaces = (await marketplaceFile.json()) as FeatureCollection;
+  if (marketplacePackage) {
+    const marketplaceFileName = marketplacePackage.files[0]?.relativePath;
+    if (marketplaceFileName) {
+      const marketplaceFile: File = getPackageFile(
+        marketplacePackage.packageId,
+        marketplaceFileName,
+      );
+      if (marketplaceFile.exists) {
+        marketplaces = (await marketplaceFile.json()) as FeatureCollection;
+      }
     }
   }
 
@@ -71,7 +84,9 @@ export async function loadActiveMapPackages(
     mbtilesUrl,
     glyphsUrl,
     marketplaces,
-    streetSource,
+    cityId: downloadedStreets?.regionId ?? null,
+    cityName: downloadedStreets?.name.replace(/ street tiles$/i, '') ?? null,
+    streetFileName: fileName,
     labelsInstalled: Boolean(glyphsUrl),
     marketplacesInstalled: Boolean(marketplaces),
   };

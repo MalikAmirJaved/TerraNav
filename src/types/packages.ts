@@ -18,9 +18,20 @@ export type CatalogPackage = {
   files: PackageFileManifest[];
 };
 
+export type CatalogCity = {
+  cityId: string;
+  name: string;
+  center: [number, number];
+  bounds: [number, number, number, number];
+  streetPackageId: string;
+  marketplacePackageId: string;
+  labelsPackageId: string;
+};
+
 export type PackageCatalog = {
   catalogVersion: string;
   generatedFrom: string;
+  cities: CatalogCity[];
   packages: CatalogPackage[];
 };
 
@@ -38,6 +49,7 @@ export type InstalledPackage = {
 
 export type PackageRegistry = {
   catalogUrl: string;
+  activeCityId: string | null;
   showLabels: boolean;
   showMarketplaces: boolean;
   installed: InstalledPackage[];
@@ -51,8 +63,17 @@ export type DownloadProgress = {
   fileCount: number;
 };
 
-export const DEFAULT_CATALOG_URL = 'http://127.0.0.1:8090';
+export const CATALOG_URL_CANDIDATES = [
+  'http://127.0.0.1:8090',
+  'http://10.0.2.2:8090',
+];
 
-export const STREET_PACKAGE_ID = 'pk-islamabad-streets';
-export const LABELS_PACKAGE_ID = 'pk-islamabad-labels';
-export const MARKETPLACES_PACKAGE_ID = 'pk-islamabad-marketplaces';
+export const DEFAULT_CATALOG_URL = CATALOG_URL_CANDIDATES[0];
+
+export const LABELS_PACKAGE_ID = 'map-labels';
+
+export const CITY_CENTERS: Record<string, [number, number]> = {
+  'pk-islamabad': [73.0479, 33.6844],
+  'pk-lahore': [74.3587, 31.5204],
+  'pk-karachi': [67.0011, 24.8607],
+};

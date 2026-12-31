@@ -8,33 +8,24 @@ The initial geographic focus is Pakistan. The architecture is intended to suppor
 
 **Phase 1 map spike is in progress.**
 
-The app is an Expo SDK 58 development build with MapLibre React Native. It loads a bundled Islamabad-area OpenMapTiles MBTiles package and shows foreground coordinates after the user requests location. A Settings screen can download the same street tiles, map-label glyphs, and Islamabad marketplace places from a local catalog server.
+The app is an Expo SDK 58 development build with MapLibre React Native. It does not include a default installed city map. If no city map is installed, the app opens Settings. Settings lets the user search and select a city, then install that city's street tiles, labels, and marketplace tiles from packages included with the app. After install, the map opens offline and shows live latitude and longitude.
 
 Search, routing, and a production package host are not implemented. A physical Android GNSS test is still required. Phase 1 is not complete.
 
 ## Run the map spike
 
-The Islamabad spike MBTiles file is generated locally and is not stored in Git. Install the Planetiler Windows launcher under `tools/planetiler/`, then generate the package before the first map run:
+City MBTiles files and the download catalog are generated locally and are not stored in Git. Install the Planetiler Windows launcher under `tools/planetiler/`, then generate the city packages and catalog:
 
 ```bash
 npm install
 npx uniwind generate-artifacts --css ./global.css --dts ./uniwind-types.d.ts
-npm run tiles:islamabad
+npm run tiles:cities
 npm run catalog:build
 npx tsc --noEmit
 npm run android
 ```
 
-`npm run android` needs the Android SDK and a running emulator or USB device. MapLibre cannot run in Expo Go. The map screen cannot load until `assets/packages/islamabad-streets.mbtiles` exists on disk.
-
-To download packages from Settings on the Android emulator:
-
-```bash
-npm run catalog:serve
-adb reverse tcp:8090 tcp:8090
-```
-
-Keep the catalog server running, open Settings, and use `http://127.0.0.1:8090`. A physical phone needs this computer's LAN address instead of localhost.
+`npm run android` needs the Android SDK and a running emulator or USB device. MapLibre cannot run in Expo Go. `npm run catalog:build` also packs the city files into `assets/offline/` so Settings can install a selected city without a local catalog server.
 
 Expo web only shows a message that the native map requires a development build.
 

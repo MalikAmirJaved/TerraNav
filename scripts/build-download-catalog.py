@@ -1,20 +1,46 @@
-"""Build the local TerraNav download catalog from generated packages and glyphs."""
+"""Build the local TerraNav download catalog from generated city packages and glyphs."""
 
 from __future__ import annotations
 
 import hashlib
 import json
 import shutil
+import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 CATALOG = ROOT / "catalog"
-STREETS_SRC = ROOT / "assets" / "packages" / "islamabad-streets.mbtiles"
-STREETS_DST = CATALOG / "islamabad-streets.mbtiles"
-MARKETPLACES = CATALOG / "islamabad-marketplaces.geojson"
+PACKAGES = ROOT / "assets" / "packages"
+OFFLINE = ROOT / "assets" / "offline"
+OFFLINE_CATALOG = ROOT / "src" / "data" / "offlineCatalog.json"
 GLYPH_SRC = ROOT / "data" / "fonts" / "noto-sans" / "Noto Sans Regular"
 GLYPH_DST = CATALOG / "glyphs" / "NotoSansRegular"
-EXTRACT_SCRIPT = ROOT / "scripts" / "extract-islamabad-marketplaces.py"
+EXTRACT_SCRIPT = ROOT / "scripts" / "extract-city-marketplaces.py"
+
+CITIES = [
+    {
+        "cityId": "pk-islamabad",
+        "name": "Islamabad",
+        "slug": "islamabad",
+        "center": [73.0479, 33.6844],
+        "bounds": [72.90, 33.48, 73.25, 33.82],
+    },
+    {
+        "cityId": "pk-lahore",
+        "name": "Lahore",
+        "slug": "lahore",
+        "center": [74.3587, 31.5204],
+        "bounds": [74.15, 31.40, 74.50, 31.65],
+    },
+    {
+        "cityId": "pk-karachi",
+        "name": "Karachi",
+        "slug": "karachi",
+        "center": [67.0011, 24.8607],
+        "bounds": [66.90, 24.75, 67.20, 25.05],
+    },
+]
+
 
 def sha256_file(path: Path) -> str:
     digest = hashlib.sha256()
@@ -56,69 +82,120 @@ def copy_glyphs() -> list[dict]:
 
 
 def main() -> None:
-    if not STREETS_SRC.exists():
-        raise SystemExit(
-            f"Islamabad street tiles were not found at {STREETS_SRC}. Run npm run tiles:islamabad first."
-        )
-
     CATALOG.mkdir(parents=True, exist_ok=True)
-    shutil.copy2(STREETS_SRC, STREETS_DST)
 
     import runpy
 
     runpy.run_path(str(EXTRACT_SCRIPT), run_name="__main__")
-    if not MARKETPLACES.exists():
-        raise SystemExit("Marketplace GeoJSON was not created.")
 
     glyph_files = copy_glyphs()
-    street = file_entry(STREETS_DST, "islamabad-streets.mbtiles")
-    marketplaces = file_entry(MARKETPLACES, "islamabad-marketplaces.geojson")
     labels_bytes = sum(item["bytes"] for item in glyph_files)
+    packages: list[dict] = [
+        {
+            "packageId": "map-labels",
+            "regionId": "shared",
+            "name": "Map labels",
+            "description": "Noto Sans glyphs so street, place, and marketplace names can be drawn offline.",
+            "type": "LABELS",
+            "version": "noto-sans-v2.0",
+            "attribution": ["Noto Sans, SIL Open Font License"],
+            "bytes": labels_bytes,
+            "files": glyph_files,
+        }
+    ]
+    cities: list[dict] = []
+
+    for city in CITIES:
+        streets_src = PACKAGES / f"{city['slug']}-streets.mbtiles"
+        if not streets_src.exists():
+            raise SystemExit(
+                f"{city['name']} street tiles were not found at {streets_src}. "
+                "Run npm run tiles:cities first."
+            )
+
+        streets_dst = CATALOG / streets_src.name
+        shutil.copy2(streets_src, streets_dst)
+        street = file_entry(streets_dst, streets_src.name)
+
+        market_name = f"{city['slug']}-marketplaces.geojson"
+        market_path = CATALOG / market_name
+        if not market_path.exists():
+            raise SystemExit(f"Marketplace GeoJSON was not created for {city['name']}.")
+        marketplaces = file_entry(market_path, market_name)
+
+        street_id = f"{city['cityId']}-streets"
+        market_id = f"{city['cityId']}-marketplaces"
+        packages.extend(
+            [
+                {
+                    "packageId": street_id,
+                    "regionId": city["cityId"],
+                    "name": f"{city['name']} street tiles",
+                    "description": f"Offline street tiles for {city['name']}, including road and place names.",
+                    "type": "STREET",
+                    "version": "2026-12-31",
+                    "attribution": ["© OpenMapTiles © OpenStreetMap contributors"],
+                    "bytes": street["bytes"],
+                    "files": [street],
+                },
+                {
+                    "packageId": market_id,
+                    "regionId": city["cityId"],
+                    "name": f"{city['name']} marketplace tiles",
+                    "description": f"Named marketplace places for {city['name']}.",
+                    "type": "MARKETPLACES",
+                    "version": "2026-12-31",
+                    "attribution": ["© OpenStreetMap contributors"],
+                    "bytes": marketplaces["bytes"],
+                    "files": [marketplaces],
+                },
+            ]
+        )
+        cities.append(
+            {
+                "cityId": city["cityId"],
+                "name": city["name"],
+                "center": city["center"],
+                "bounds": city["bounds"],
+                "streetPackageId": street_id,
+                "marketplacePackageId": market_id,
+                "labelsPackageId": "map-labels",
+            }
+        )
 
     catalog = {
-        "catalogVersion": "1",
-        "generatedFrom": "Local Planetiler OpenMapTiles package, OSM marketplace extract, and OpenMapTiles Noto Sans glyphs",
-        "packages": [
-            {
-                "packageId": "pk-islamabad-streets",
-                "regionId": "pk-islamabad",
-                "name": "Islamabad street map",
-                "description": "Offline street tiles for the Islamabad area, including road and place names.",
-                "type": "STREET",
-                "version": "2026-12-30",
-                "attribution": ["© OpenMapTiles © OpenStreetMap contributors"],
-                "bytes": street["bytes"],
-                "files": [street],
-            },
-            {
-                "packageId": "pk-islamabad-labels",
-                "regionId": "pk-islamabad",
-                "name": "Map labels",
-                "description": "Noto Sans glyphs so street, place, and marketplace names can be drawn offline.",
-                "type": "LABELS",
-                "version": "noto-sans-v2.0",
-                "attribution": ["Noto Sans, SIL Open Font License"],
-                "bytes": labels_bytes,
-                "files": glyph_files,
-            },
-            {
-                "packageId": "pk-islamabad-marketplaces",
-                "regionId": "pk-islamabad",
-                "name": "Islamabad marketplaces",
-                "description": "Named marketplace places extracted from OpenStreetMap for the Islamabad area.",
-                "type": "MARKETPLACES",
-                "version": "2026-12-30",
-                "attribution": ["© OpenStreetMap contributors"],
-                "bytes": marketplaces["bytes"],
-                "files": [marketplaces],
-            },
-        ],
+        "catalogVersion": "2",
+        "generatedFrom": "Local Planetiler OpenMapTiles city packages, OSM marketplace extracts, and OpenMapTiles Noto Sans glyphs",
+        "cities": cities,
+        "packages": packages,
     }
 
     catalog_path = CATALOG / "catalog.json"
-    catalog_path.write_text(json.dumps(catalog, indent=2), encoding="utf-8")
+    catalog_text = json.dumps(catalog, indent=2)
+    catalog_path.write_text(catalog_text, encoding="utf-8")
     print(f"wrote {catalog_path}")
-    for package in catalog["packages"]:
+
+    OFFLINE.mkdir(parents=True, exist_ok=True)
+    OFFLINE_CATALOG.parent.mkdir(parents=True, exist_ok=True)
+    OFFLINE_CATALOG.write_text(catalog_text, encoding="utf-8")
+    print(f"wrote {OFFLINE_CATALOG}")
+
+    for city in CITIES:
+        streets_name = f"{city['slug']}-streets.mbtiles"
+        market_name = f"{city['slug']}-marketplaces.geojson"
+        shutil.copy2(CATALOG / streets_name, OFFLINE / streets_name)
+        shutil.copy2(CATALOG / market_name, OFFLINE / market_name)
+
+    labels_zip = OFFLINE / "map-labels.zip"
+    if labels_zip.exists():
+        labels_zip.unlink()
+    with zipfile.ZipFile(labels_zip, "w", compression=zipfile.ZIP_DEFLATED) as archive:
+        for glyph_file in sorted(GLYPH_DST.glob("*.pbf")):
+            archive.write(glyph_file, f"glyphs/NotoSansRegular/{glyph_file.name}")
+    print(f"wrote {labels_zip} bytes={labels_zip.stat().st_size}")
+    for city in cities:
+        print(city["cityId"])
+    for package in packages:
         print(f"{package['packageId']} bytes={package['bytes']} files={len(package['files'])}")
 
 

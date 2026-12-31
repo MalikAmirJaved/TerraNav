@@ -8,7 +8,7 @@ Related: [Requirements](02-PRODUCT-REQUIREMENTS.md) · [UI guidelines](13-UI-UX-
 
 ---
 
-Each feature below is specified independently. Behaviour described here is intended product behaviour. Implementation status is tracked in [18-IMPLEMENTATION-STATUS.md](18-IMPLEMENTATION-STATUS.md). A local Settings download spike exists; most features below are still unimplemented.
+Each feature below is specified independently. Behaviour described here is intended product behaviour. Implementation status is tracked in [18-IMPLEMENTATION-STATUS.md](18-IMPLEMENTATION-STATUS.md). A Settings city-install spike exists: the app opens Settings when no street map is installed, and the user searches, selects a city, and installs street or marketplace tiles from packages included with the app. Most features below are still unimplemented.
 
 ## 1. Offline street map viewing
 

@@ -3,7 +3,7 @@ const { withUniwindConfig } = require('uniwind/metro');
 
 const config = getDefaultConfig(__dirname);
 
-config.resolver.assetExts.push('mbtiles');
+config.resolver.assetExts.push('mbtiles', 'zip', 'geojson');
 
 module.exports = withUniwindConfig(config, {
   cssEntryFile: './global.css',

@@ -46,6 +46,7 @@ yarn-error.*
 /tools/*.zip
 assets/packages/*.mbtiles
 /catalog/
+/assets/offline/
 
 # Windows
 Thumbs.db

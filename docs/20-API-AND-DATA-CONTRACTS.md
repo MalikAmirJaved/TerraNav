@@ -102,7 +102,7 @@ MapPackageManifest
 **Validation:** checksum, size, type, version, readable payload.  
 **Errors:** `PACKAGE_INVALID`, `STORAGE_INSUFFICIENT`.
 
-No production download URL is standardized yet. The current spike reads a local `catalog.json` whose package `type` values are `STREET`, `LABELS`, and `MARKETPLACES`.
+No production download URL is standardized yet. The current spike ships catalog v2 metadata in the app, with `cities[]` plus packages whose `type` values are `STREET`, `LABELS`, and `MARKETPLACES`. Settings lists those cities and measured sizes, then installs the selected packages from files included with the app.
 
 ## 6. Saved place
 

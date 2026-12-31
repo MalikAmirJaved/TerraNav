@@ -3,7 +3,7 @@
 **Document ID:** DOC-00  
 **Audience:** Project owner, architects, developers, reviewers, testers, and every AI agent  
 **Status:** Living document  
-**Last updated:** 2026-12-30  
+**Last updated:** 2026-12-31  
 **Authority:** Mandatory first reading for every project task
 
 Related: [README](../README.md) · [Project overview](01-PROJECT-OVERVIEW.md) · [Requirements](02-PRODUCT-REQUIREMENTS.md) · [Implementation status](18-IMPLEMENTATION-STATUS.md) · [Agent rules](21-AGENT-OPERATING-RULES.md) · [Decision records](19-ARCHITECTURAL-DECISION-RECORDS.md)
@@ -43,12 +43,12 @@ Commercial online map products are useful when connected. They are a poor founda
 | Repository contents | Documentation plus an Expo SDK 58 development-build map spike |
 | Application source code | MapLibre local MBTiles screen, location service, Settings download screen, Uniwind chrome |
 | Expo project | Development build with MapLibre, `expo-location`, and `expo-file-system` |
-| Map data packages | Islamabad-area spike MBTiles generated locally and gitignored; local download catalog generated under `catalog/` |
+| Map data packages | No default city map is installed. Islamabad, Lahore, and Karachi packages are generated locally, packed into the app, and installed from Settings |
 | Database | Not created |
 | Tests | TypeScript check plus Android emulator map and location checks; no automated suite |
 | Release artifacts | Debug development APK only |
 
-The emulator spike is **not** Phase 1 completion. Physical-device GNSS in airplane mode is still required. The Settings download flow is a local catalog spike, not a production package host.
+The emulator spike is **not** Phase 1 completion. Physical-device GNSS in airplane mode is still required. City maps are installed from packages included with the app. A production internet package host is not implemented.
 
 See [18-IMPLEMENTATION-STATUS.md](18-IMPLEMENTATION-STATUS.md).
 
@@ -197,8 +197,9 @@ As of 2026-12-31:
 - HeroUI Native is not installed.
 - An Android development build with MapLibre React Native 11.5.2 rendered a local Islamabad MBTiles package on an API 37 emulator.
 - The spike package measured 7,213,056 bytes.
-- Settings can download that street package, Noto Sans glyphs, and an Islamabad marketplace GeoJSON file from a local catalog server.
-- After those downloads, the emulator map showed place names, street names, and marketplace markers.
+- The app ships without a default installed city map. With no city map installed, it opens Settings.
+- Settings shows a city search, Islamabad / Lahore / Karachi, street tiles, marketplace tiles, and measured sizes. The city list does not wait on a local catalog server.
+- After Lahore was installed from the packaged files, the emulator map showed Lahore streets, labels, marketplace markers, and live coordinates `Lat 33.684398 · Lon 73.047898 · ±100 m`.
 - Emulator location showed `Lat 33.684398 · Lon 73.047898 · ±100 m`. A fresh physical-device GNSS fix was not recorded.
 - No routing, search, or satellite provider has been accepted.
 - ADR-016 is `ACCEPTED`. Other ADRs remain `PROPOSED`.

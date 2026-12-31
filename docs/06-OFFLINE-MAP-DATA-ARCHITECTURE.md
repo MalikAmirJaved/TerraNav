@@ -3,7 +3,7 @@
 **Document ID:** DOC-06  
 **Audience:** Architects, maps data engineers, mobile developers  
 **Last updated:** 2026-12-31  
-**Status:** Proposed production pipeline. A Planetiler OpenMapTiles spike package for the Islamabad area was generated and measured on 2026-12-30. A local download catalog for those streets, label glyphs, and marketplace places was measured on 2026-12-31.
+**Status:** Proposed production pipeline. Planetiler OpenMapTiles city packages for Islamabad, Lahore, and Karachi were generated and measured. A local catalog for those streets, shared label glyphs, and marketplace places was measured on 2026-12-31. The app does not install a default city map. Settings installs a selected city from packages included with the app.
 
 Related: [Technology](04-TECHNOLOGY-STACK.md) · [Architecture](05-SYSTEM-ARCHITECTURE.md) · [Database](11-DATABASE-AND-LOCAL-STORAGE.md) · [Licensing](26-LICENSING-AND-ATTRIBUTION.md) · [Performance](15-PERFORMANCE-AND-OPTIMIZATION.md) · [Risks](24-KNOWN-RISKS-AND-LIMITATIONS.md)
 
@@ -192,9 +192,9 @@ Validation failures are logged locally without uploading user location.
 
 ## 12. Storage estimates
 
-Measured spike package, 2026-12-30: `assets/packages/islamabad-streets.mbtiles` is 7,213,056 bytes, 489 tiles, zoom 0–14, bounds `72.9,33.48,73.25,33.82`. That file is a city-area spike package, not a Pakistan country package. It is generated locally and gitignored; regenerate it with `npm run tiles:islamabad`.
+Measured city packages, 2026-12-31: `assets/packages/islamabad-streets.mbtiles` is 7,213,056 bytes, `lahore-streets.mbtiles` is 6,250,496 bytes, and `karachi-streets.mbtiles` is 10,620,928 bytes. These are city-area packages, not a Pakistan country package. They are generated locally and gitignored; regenerate them with `npm run tiles:cities`.
 
-Measured local download catalog, 2026-12-31: street tiles 7,213,056 bytes, Noto Sans Regular glyphs 34,571,136 bytes in 256 files, Islamabad marketplace GeoJSON 33,114 bytes with 83 features. These catalog files are generated with `npm run catalog:build` and gitignored.
+Measured local catalog v2, 2026-12-31: Noto Sans Regular glyphs 34,571,136 bytes in 256 files; Islamabad marketplaces 33,114 bytes with 83 features; Lahore marketplaces 32,418 bytes with 81 features; Karachi marketplaces 126,762 bytes with 317 features. These catalog files are generated with `npm run catalog:build` and gitignored. The same command packs the installable files into `assets/offline/`. Settings installs a selected city from those packaged files. The files are not installed as a default map.
 
 Known related fact, observed 2026-12-30: the Geofabrik Pakistan OSM PBF extract was listed at 152 MB. That is compressed source data, not MBTiles, search, routing, or imagery size. No country MBTiles size has been measured.
 

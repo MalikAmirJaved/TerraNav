@@ -301,6 +301,6 @@ Candidates include local React state plus context, Zustand, or another small sto
 | Search | Local geocoding index | Unresolved implementation |
 | Compass | Native sensors / expo-sensors | Recommended, validate |
 | State management | To be evaluated | Unresolved |
-| Downloads | `expo-file-system` download spike against a local catalog | Local emulator download validated; production host and resume still open |
+| Downloads | City install from packages included with the app | Emulator city search and Lahore install validated; production internet host still open |
 | Satellite | Separately licensed provider | Unresolved |
 | Terrain / 3D | Licensed DEM and building data | Unresolved |

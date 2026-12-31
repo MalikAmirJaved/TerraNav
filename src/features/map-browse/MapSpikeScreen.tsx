@@ -10,10 +10,7 @@ import type { FeatureCollection } from 'geojson';
 import { useEffect, useMemo, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
-import {
-  readCurrentLocation,
-  watchCurrentLocation,
-} from '../../services/location/locationService';
+import { watchCurrentLocation } from '../../services/location/locationService';
 import {
   STREET_ATTRIBUTION,
   createLocalStreetStyle,
@@ -21,8 +18,9 @@ import {
 import { loadActiveMapPackages } from '../../services/packages/installedMapPackages';
 import { readRegistry } from '../../services/packages/packageRegistry';
 import type { LocationError, LocationSample } from '../../types/location';
+import { CITY_CENTERS } from '../../types/packages';
 
-const ISLAMABAD_CENTER: [number, number] = [73.0479, 33.6844];
+const DEFAULT_CENTER: [number, number] = [73.0479, 33.6844];
 
 type MapSpikeScreenProps = {
   onOpenSettings: () => void;
@@ -36,13 +34,12 @@ export function MapSpikeScreen({ onOpenSettings }: MapSpikeScreenProps) {
   const [packageError, setPackageError] = useState<string | null>(null);
   const [mbtilesUrl, setMbtilesUrl] = useState<string | null>(null);
   const [glyphsUrl, setGlyphsUrl] = useState<string | null>(null);
+  const [cityName, setCityName] = useState<string | null>(null);
+  const [cityCenter, setCityCenter] = useState<[number, number]>(DEFAULT_CENTER);
   const [showLabels, setShowLabels] = useState(true);
   const [showMarketplaces, setShowMarketplaces] = useState(true);
   const [marketplaces, setMarketplaces] = useState<FeatureCollection | null>(
     null,
-  );
-  const [streetSource, setStreetSource] = useState<'downloaded' | 'bundled'>(
-    'bundled',
   );
   const [locationSample, setLocationSample] = useState<LocationSample | null>(
     null,
@@ -61,19 +58,27 @@ export function MapSpikeScreen({ onOpenSettings }: MapSpikeScreenProps) {
         if (cancelled) {
           return;
         }
+        if (!packages.mbtilesUrl) {
+          onOpenSettings();
+          return;
+        }
         setMbtilesUrl(packages.mbtilesUrl);
         setGlyphsUrl(packages.glyphsUrl);
+        setCityName(packages.cityName);
+        setCityCenter(
+          (packages.cityId && CITY_CENTERS[packages.cityId]) || DEFAULT_CENTER,
+        );
         setShowLabels(registry.showLabels);
         setShowMarketplaces(registry.showMarketplaces);
         setMarketplaces(packages.marketplaces);
-        setStreetSource(packages.streetSource);
+        setLocationStatus('searching');
       })
       .catch((error: unknown) => {
         if (!cancelled) {
           setPackageError(
             error instanceof Error
               ? error.message
-              : 'The local map package failed to load.',
+              : 'The downloaded city map failed to load.',
           );
         }
       });
@@ -81,7 +86,7 @@ export function MapSpikeScreen({ onOpenSettings }: MapSpikeScreenProps) {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [onOpenSettings]);
 
   useEffect(() => {
     if (locationStatus !== 'searching') {
@@ -131,36 +136,9 @@ export function MapSpikeScreen({ onOpenSettings }: MapSpikeScreenProps) {
     [glyphsUrl, labelsVisible, mbtilesUrl],
   );
 
-  async function handleShowLocation() {
-    setLocationStatus('searching');
-    setLocationError(null);
-
-    try {
-      const result = await readCurrentLocation();
-      if ('error' in result) {
-        setLocationError(result.error);
-        setLocationStatus('error');
-        return;
-      }
-
-      setLocationSample(result.sample);
-      setLocationStatus('ready');
-    } catch (error) {
-      setLocationError({
-        code: 'LOCATION_UNAVAILABLE',
-        message:
-          error instanceof Error
-            ? error.message
-            : 'No current position is available yet.',
-      });
-      setLocationStatus('error');
-    }
-  }
-
-  const coverageLabel =
-    streetSource === 'downloaded'
-      ? 'Downloaded Islamabad street package.'
-      : 'Bundled Islamabad street package. Download more from Settings.';
+  const coverageLabel = cityName
+    ? `${cityName} street map, ready for offline use.`
+    : 'Downloaded city map.';
 
   return (
     <View className="flex-1 bg-slate-900">
@@ -168,8 +146,9 @@ export function MapSpikeScreen({ onOpenSettings }: MapSpikeScreenProps) {
       {mapStyle ? (
         <Map mapStyle={mapStyle} style={{ flex: 1 }} attribution>
           <Camera
+            key={cityCenter.join(',')}
             initialViewState={{
-              center: ISLAMABAD_CENTER,
+              center: cityCenter,
               zoom: 12,
             }}
           />
@@ -211,25 +190,14 @@ export function MapSpikeScreen({ onOpenSettings }: MapSpikeScreenProps) {
       ) : (
         <View className="flex-1 items-center justify-center px-6">
           <Text className="text-center text-base text-white">
-            {packageError ?? 'Loading the local Islamabad map package…'}
+            {packageError ?? 'Loading the downloaded city map…'}
           </Text>
         </View>
       )}
 
       <View className="absolute left-3 right-3 top-12 rounded-2xl bg-white/95 px-4 py-3">
-        <View className="flex-row items-start justify-between">
-          <View className="flex-1 pr-3">
-            <Text className="text-lg font-bold text-slate-900">TerraNav</Text>
-            <Text className="mt-1 text-sm text-slate-600">{coverageLabel}</Text>
-          </View>
-          <Pressable
-            accessibilityLabel="Settings"
-            className="h-10 w-10 items-center justify-center rounded-full bg-slate-200"
-            onPress={onOpenSettings}
-          >
-            <Text className="text-lg text-slate-800">⚙</Text>
-          </Pressable>
-        </View>
+        <Text className="text-lg font-bold text-slate-900">TerraNav</Text>
+        <Text className="mt-1 text-sm text-slate-600">{coverageLabel}</Text>
         {locationSample ? (
           <Text className="mt-2 text-sm text-slate-800">
             Lat {formatCoordinate(locationSample.latitude)} · Lon{' '}
@@ -244,18 +212,30 @@ export function MapSpikeScreen({ onOpenSettings }: MapSpikeScreenProps) {
             {locationError?.message ??
               (locationStatus === 'searching'
                 ? 'Searching for a location fix…'
-                : 'Coordinates unavailable until location is requested.')}
+                : 'Waiting for a live location fix…')}
           </Text>
         )}
         <Text className="mt-2 text-xs text-slate-500">{STREET_ATTRIBUTION}</Text>
+        <Pressable
+          accessibilityLabel="Settings"
+          className="mt-3 self-start rounded-full bg-slate-900 px-4 py-2"
+          onPress={onOpenSettings}
+        >
+          <Text className="text-sm font-semibold text-white">Settings</Text>
+        </Pressable>
       </View>
 
-      <Pressable
-        className="absolute bottom-8 right-4 rounded-full bg-white px-4 py-3"
-        onPress={handleShowLocation}
-      >
-        <Text className="text-sm font-semibold text-slate-900">Show location</Text>
-      </Pressable>
+      {locationStatus === 'error' ? (
+        <Pressable
+          className="absolute bottom-8 right-4 rounded-full bg-white px-4 py-3"
+          onPress={() => {
+            setLocationError(null);
+            setLocationStatus('searching');
+          }}
+        >
+          <Text className="text-sm font-semibold text-slate-900">Retry location</Text>
+        </Pressable>
+      ) : null}
     </View>
   );
 }

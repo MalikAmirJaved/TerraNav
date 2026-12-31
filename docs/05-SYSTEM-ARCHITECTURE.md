@@ -3,7 +3,7 @@
 **Document ID:** DOC-05  
 **Audience:** Architects, developers, reviewers  
 **Last updated:** 2026-12-31  
-**Status:** Proposed architecture. A Phase 1 map and location spike exists, plus a local Settings download spike. Search, routing, and a production package catalog do not.
+**Status:** Proposed architecture. A Phase 1 map and location spike exists, plus a Settings city-install spike. The app does not install a default city map. Search, routing, and a production internet package host do not.
 
 Related: [Technology](04-TECHNOLOGY-STACK.md) · [Offline maps](06-OFFLINE-MAP-DATA-ARCHITECTURE.md) · [GPS](07-GPS-LOCATION-ARCHITECTURE.md) · [Navigation](08-OFFLINE-NAVIGATION-ARCHITECTURE.md) · [Database](11-DATABASE-AND-LOCAL-STORAGE.md) · [Application structure](12-APPLICATION-STRUCTURE.md) · [Contracts](20-API-AND-DATA-CONTRACTS.md)
 

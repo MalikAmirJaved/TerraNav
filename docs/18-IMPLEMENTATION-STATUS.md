@@ -57,7 +57,7 @@ Documentation `COMPLETED` means the files were written. It does not mean the pro
 | FEAT-002 | GPS positioning | TESTING | GPS | Location permission, device APIs | 2026-12-30 | Foreground permission works; emulator delivered last-known only |
 | FEAT-003 | Coordinate display | TESTING | GPS / UI | FEAT-002 | 2026-12-30 | Spike screen showed lat/lon, accuracy, and last-known label |
 | FEAT-004 | Live location tracking | NOT STARTED | GPS | FEAT-002 | 2026-12-30 | None |
-| FEAT-005 | Map downloading | TESTING | Maps data | Catalog, storage, network | 2026-12-31 | Emulator downloaded Islamabad streets, labels, and marketplaces from a local catalog and verified size plus SHA-256 |
+| FEAT-005 | Map downloading | TESTING | Maps data | Catalog, storage, network | 2026-12-31 | With no installed map, the emulator opened Settings. City search found Lahore. Download installed Lahore streets, labels, and marketplaces from packages included with the app, with no catalog server running |
 | FEAT-006 | Offline search | NOT STARTED | Maps data / Database | Search index | 2026-12-30 | None |
 | FEAT-007 | Saved places | NOT STARTED | Database / UI | Local database | 2026-12-30 | None |
 | FEAT-008 | Custom markers | NOT STARTED | Database / UI | Local database, map overlays | 2026-12-30 | None |
@@ -68,13 +68,13 @@ Documentation `COMPLETED` means the files were written. It does not mean the pro
 | FEAT-013 | Satellite imagery | NOT STARTED | Maps data | Licensed imagery | 2026-12-30 | None |
 | FEAT-014 | Terrain | NOT STARTED | Maps data | DEM package | 2026-12-30 | None |
 | FEAT-015 | 3D buildings | NOT STARTED | Maps / UI | Building data, device performance | 2026-12-30 | None |
-| FEAT-016 | Download management | TESTING | Maps data | FEAT-005 | 2026-12-31 | Settings lists installed packages, size, delete, and display toggles for labels and marketplaces |
+| FEAT-016 | Download management | TESTING | Maps data | FEAT-005 | 2026-12-31 | Settings shows city search, Download more city, plan sizes, installed cities, delete, and display toggles |
 | FEAT-017 | Journey recording | NOT STARTED | GPS / Database | FEAT-004 | 2026-12-30 | None |
 | FEAT-018 | Reverse geocoding | NOT STARTED | Search | Search index | 2026-12-30 | None |
 | FEAT-019 | Coordinate search | NOT STARTED | Search | Map camera | 2026-12-30 | None |
 | FEAT-020 | Offline and GPS status | IN PROGRESS | UI | Package and location state | 2026-12-30 | Spike shows package and location messages; full status UI is incomplete |
 | FEAT-021 | Map attribution | TESTING | Maps / UI | License metadata | 2026-12-30 | Spike screen shows `© OpenMapTiles © OpenStreetMap contributors` |
-| FEAT-022 | Region catalog | TESTING | Maps data | Package metadata | 2026-12-31 | Local `catalog.json` lists Islamabad streets, labels, and marketplaces with measured sizes |
+| FEAT-022 | Region catalog | TESTING | Maps data | Package metadata | 2026-12-31 | Bundled catalog v2 lists Islamabad, Lahore, and Karachi with street and marketplace package sizes |
 | FEAT-023 | Voice guidance | NOT STARTED | Navigation | FEAT-010 | 2026-12-30 | None |
 
 ## 5. Phase 1 spike evidence
@@ -102,6 +102,20 @@ Recorded on 2026-12-31:
 - After download, the map showed place labels, street names, and marketplace markers such as Sunday Market and Faisal Market.
 - Show location then displayed `Lat 33.684398 · Lon 73.047898 · ±100 m`.
 - Download resume, a production catalog host, and a physical-device install were not tested.
+
+## 5.2 No-default-map city download evidence
+
+Recorded on 2026-12-31:
+
+- `npx tsc --noEmit` passed.
+- `npm run tiles:cities` wrote Islamabad 7,213,056 bytes, Lahore 6,250,496 bytes, and Karachi 10,620,928 bytes.
+- Catalog v2 lists those streets, shared labels at 34,571,136 bytes, and marketplace extracts of 83, 81, and 317 features.
+- The local catalog server on port 8090 was not running.
+- After app data was cleared, TerraNav opened Settings instead of a default map.
+- Settings showed the city search and Islamabad / Lahore / Karachi immediately, with street tiles, marketplace tiles, and sizes.
+- Searching `Lahore` left only Lahore. Selecting it changed the shown sizes to street tiles 5.96 MB and marketplace tiles 31.7 KB.
+- Download installed Lahore streets, labels, and marketplaces from packages included with the app.
+- The map then showed Lahore streets, labels, marketplace markers, and live coordinates `Lat 33.684398 · Lon 73.047898 · ±100 m`.
 
 ## 6. Hello World evidence
 

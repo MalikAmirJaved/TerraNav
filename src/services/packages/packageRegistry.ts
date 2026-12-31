@@ -12,6 +12,7 @@ const REGISTRY_FILE = new File(ROOT_DIR, 'registry.json');
 
 const EMPTY_REGISTRY: PackageRegistry = {
   catalogUrl: DEFAULT_CATALOG_URL,
+  activeCityId: null,
   showLabels: true,
   showMarketplaces: true,
   installed: [],
@@ -40,6 +41,15 @@ export function getPackageFile(packageId: string, relativePath: string): File {
   return new File(getPackageDirectory(packageId), ...parts);
 }
 
+function installedFileExists(item: InstalledPackage): boolean {
+  const fileName = item.files[0]?.relativePath;
+  if (!fileName) {
+    return false;
+  }
+
+  return getPackageFile(item.packageId, fileName).exists;
+}
+
 export async function readRegistry(): Promise<PackageRegistry> {
   ensureDirectory(ROOT_DIR);
 
@@ -49,15 +59,33 @@ export async function readRegistry(): Promise<PackageRegistry> {
 
   try {
     const parsed = (await REGISTRY_FILE.json()) as Partial<PackageRegistry>;
-    return {
+    const installed = (Array.isArray(parsed.installed) ? parsed.installed : []).filter(
+      installedFileExists,
+    );
+    const activeCityId =
+      typeof parsed.activeCityId === 'string' &&
+      installed.some(
+        (item) => item.type === 'STREET' && item.regionId === parsed.activeCityId,
+      )
+        ? parsed.activeCityId
+        : (installed.find((item) => item.type === 'STREET')?.regionId ?? null);
+
+    const registry: PackageRegistry = {
       catalogUrl:
         typeof parsed.catalogUrl === 'string' && parsed.catalogUrl.trim()
           ? parsed.catalogUrl.trim()
           : DEFAULT_CATALOG_URL,
+      activeCityId,
       showLabels: parsed.showLabels !== false,
       showMarketplaces: parsed.showMarketplaces !== false,
-      installed: Array.isArray(parsed.installed) ? parsed.installed : [],
+      installed,
     };
+
+    if (installed.length !== (Array.isArray(parsed.installed) ? parsed.installed.length : 0)) {
+      await writeRegistry(registry);
+    }
+
+    return registry;
   } catch {
     return { ...EMPTY_REGISTRY, installed: [] };
   }
@@ -85,6 +113,32 @@ export function findInstalled(
   packageId: string,
 ): InstalledPackage | undefined {
   return registry.installed.find((item) => item.packageId === packageId);
+}
+
+export function findInstalledStreet(
+  registry: PackageRegistry,
+): InstalledPackage | undefined {
+  if (registry.activeCityId) {
+    const active = registry.installed.find(
+      (item) =>
+        item.type === 'STREET' && item.regionId === registry.activeCityId,
+    );
+    if (active) {
+      return active;
+    }
+  }
+
+  return registry.installed.find((item) => item.type === 'STREET');
+}
+
+export function hasInstalledStreetMap(registry: PackageRegistry): boolean {
+  const street = findInstalledStreet(registry);
+  const fileName = street?.files[0]?.relativePath;
+  if (!street || !fileName) {
+    return false;
+  }
+
+  return getPackageFile(street.packageId, fileName).exists;
 }
 
 export async function deleteInstalledPackage(packageId: string): Promise<PackageRegistry> {
