@@ -2,7 +2,7 @@
 
 **Document ID:** DOC-17  
 **Audience:** Project owner, project manager, all agents  
-**Last updated:** 2026-12-30
+**Last updated:** 2026-12-31
 
 Related: [START HERE](00-START-HERE.md) · [Requirements](02-PRODUCT-REQUIREMENTS.md) · [Implementation status](18-IMPLEMENTATION-STATUS.md) · [Decision records](19-ARCHITECTURAL-DECISION-RECORDS.md) · [Risks](24-KNOWN-RISKS-AND-LIMITATIONS.md)
 
@@ -79,7 +79,7 @@ MapLibre native compatibility; large local file loading; GNSS device differences
 
 ## 4. Phase 2 — Downloadable maps
 
-**Status:** NOT STARTED
+**Status:** IN PROGRESS
 
 ### Objectives
 Let users install and manage region packages.

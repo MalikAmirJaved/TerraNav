@@ -8,9 +8,9 @@ The initial geographic focus is Pakistan. The architecture is intended to suppor
 
 **Phase 1 map spike is in progress.**
 
-The app is an Expo SDK 58 development build with MapLibre React Native. It loads a bundled Islamabad-area OpenMapTiles MBTiles package and shows foreground coordinates after the user requests location.
+The app is an Expo SDK 58 development build with MapLibre React Native. It loads a bundled Islamabad-area OpenMapTiles MBTiles package and shows foreground coordinates after the user requests location. A Settings screen can download the same street tiles, map-label glyphs, and Islamabad marketplace places from a local catalog server.
 
-Downloads, search, routing, and local user databases are not implemented. A physical Android GNSS test is still required. Phase 1 is not complete.
+Search, routing, and a production package host are not implemented. A physical Android GNSS test is still required. Phase 1 is not complete.
 
 ## Run the map spike
 
@@ -20,11 +20,21 @@ The Islamabad spike MBTiles file is generated locally and is not stored in Git. 
 npm install
 npx uniwind generate-artifacts --css ./global.css --dts ./uniwind-types.d.ts
 npm run tiles:islamabad
+npm run catalog:build
 npx tsc --noEmit
 npm run android
 ```
 
 `npm run android` needs the Android SDK and a running emulator or USB device. MapLibre cannot run in Expo Go. The map screen cannot load until `assets/packages/islamabad-streets.mbtiles` exists on disk.
+
+To download packages from Settings on the Android emulator:
+
+```bash
+npm run catalog:serve
+adb reverse tcp:8090 tcp:8090
+```
+
+Keep the catalog server running, open Settings, and use `http://127.0.0.1:8090`. A physical phone needs this computer's LAN address instead of localhost.
 
 Expo web only shows a message that the native map requires a development build.
 

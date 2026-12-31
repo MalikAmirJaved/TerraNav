@@ -2,8 +2,8 @@
 
 **Document ID:** DOC-20  
 **Audience:** Developers, reviewers, testers  
-**Last updated:** 2026-12-30  
-**Status:** Proposed internal contracts. No operational external API exists.
+**Last updated:** 2026-12-31  
+**Status:** Proposed internal contracts. No operational external API exists. A local development catalog is served from generated files and is not a production API.
 
 Related: [Architecture](05-SYSTEM-ARCHITECTURE.md) · [Database](11-DATABASE-AND-LOCAL-STORAGE.md) · [GPS](07-GPS-LOCATION-ARCHITECTURE.md) · [Search](09-SEARCH-AND-GEOCODING.md) · [Navigation](08-OFFLINE-NAVIGATION-ARCHITECTURE.md)
 
@@ -102,7 +102,7 @@ MapPackageManifest
 **Validation:** checksum, size, type, version, readable payload.  
 **Errors:** `PACKAGE_INVALID`, `STORAGE_INSUFFICIENT`.
 
-No download URL is standardized yet.
+No production download URL is standardized yet. The current spike reads a local `catalog.json` whose package `type` values are `STREET`, `LABELS`, and `MARKETPLACES`.
 
 ## 6. Saved place
 

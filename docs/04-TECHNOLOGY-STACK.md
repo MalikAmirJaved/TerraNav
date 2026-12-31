@@ -2,7 +2,7 @@
 
 **Document ID:** DOC-04  
 **Audience:** Architects, developers, reviewers  
-**Last updated:** 2026-12-30  
+**Last updated:** 2026-12-31  
 **Verification date:** 2026-12-30
 
 Related: [Architecture](05-SYSTEM-ARCHITECTURE.md) · [Decision records](19-ARCHITECTURAL-DECISION-RECORDS.md) · [Licensing](26-LICENSING-AND-ATTRIBUTION.md) · [Risks](24-KNOWN-RISKS-AND-LIMITATIONS.md)
@@ -301,6 +301,6 @@ Candidates include local React state plus context, Zustand, or another small sto
 | Search | Local geocoding index | Unresolved implementation |
 | Compass | Native sensors / expo-sensors | Recommended, validate |
 | State management | To be evaluated | Unresolved |
-| Downloads | Native or Expo file download path | Requires validation |
+| Downloads | `expo-file-system` download spike against a local catalog | Local emulator download validated; production host and resume still open |
 | Satellite | Separately licensed provider | Unresolved |
 | Terrain / 3D | Licensed DEM and building data | Unresolved |

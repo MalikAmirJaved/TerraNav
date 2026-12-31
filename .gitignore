@@ -45,6 +45,7 @@ yarn-error.*
 /tools/planetiler/
 /tools/*.zip
 assets/packages/*.mbtiles
+/catalog/
 
 # Windows
 Thumbs.db

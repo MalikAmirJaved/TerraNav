@@ -2,13 +2,13 @@
 
 **Document ID:** DOC-03  
 **Audience:** Product, design, development, testing  
-**Last updated:** 2026-12-30
+**Last updated:** 2026-12-31
 
 Related: [Requirements](02-PRODUCT-REQUIREMENTS.md) · [UI guidelines](13-UI-UX-DESIGN-GUIDELINES.md) · [Offline maps](06-OFFLINE-MAP-DATA-ARCHITECTURE.md) · [GPS](07-GPS-LOCATION-ARCHITECTURE.md) · [Navigation](08-OFFLINE-NAVIGATION-ARCHITECTURE.md) · [Search](09-SEARCH-AND-GEOCODING.md)
 
 ---
 
-Each feature below is specified independently. Behaviour described here is intended product behaviour. None of these features is implemented yet.
+Each feature below is specified independently. Behaviour described here is intended product behaviour. Implementation status is tracked in [18-IMPLEMENTATION-STATUS.md](18-IMPLEMENTATION-STATUS.md). A local Settings download spike exists; most features below are still unimplemented.
 
 ## 1. Offline street map viewing
 

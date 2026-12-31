@@ -2,7 +2,7 @@
 
 **Document ID:** DOC-18  
 **Audience:** All agents, project owner  
-**Last updated:** 2026-12-30  
+**Last updated:** 2026-12-31  
 **Authority:** Current implementation truth, subject to repository inspection
 
 Related: [START HERE](00-START-HERE.md) · [Roadmap](17-DEVELOPMENT-ROADMAP.md) · [Requirements](02-PRODUCT-REQUIREMENTS.md)
@@ -33,7 +33,7 @@ Rules:
 | Item | Status | Evidence |
 |---|---|---|
 | Hello World scaffold | COMPLETED | Replaced by the map spike screen |
-| Repository application code | IN PROGRESS | Map spike exists; downloads, search, and routing do not |
+| Repository application code | IN PROGRESS | Map spike and local Settings download flow exist; search and routing do not |
 | Expo project | IN PROGRESS | Android development build installed on emulator; no production build |
 | Documentation foundation | IN PROGRESS | `docs/` knowledge base created 2026-12-30; owner acceptance pending |
 | Phase 1 spike | TESTING | Emulator map render recorded; physical-device GNSS still required |
@@ -57,7 +57,7 @@ Documentation `COMPLETED` means the files were written. It does not mean the pro
 | FEAT-002 | GPS positioning | TESTING | GPS | Location permission, device APIs | 2026-12-30 | Foreground permission works; emulator delivered last-known only |
 | FEAT-003 | Coordinate display | TESTING | GPS / UI | FEAT-002 | 2026-12-30 | Spike screen showed lat/lon, accuracy, and last-known label |
 | FEAT-004 | Live location tracking | NOT STARTED | GPS | FEAT-002 | 2026-12-30 | None |
-| FEAT-005 | Map downloading | NOT STARTED | Maps data | Catalog, storage, network | 2026-12-30 | None |
+| FEAT-005 | Map downloading | TESTING | Maps data | Catalog, storage, network | 2026-12-31 | Emulator downloaded Islamabad streets, labels, and marketplaces from a local catalog and verified size plus SHA-256 |
 | FEAT-006 | Offline search | NOT STARTED | Maps data / Database | Search index | 2026-12-30 | None |
 | FEAT-007 | Saved places | NOT STARTED | Database / UI | Local database | 2026-12-30 | None |
 | FEAT-008 | Custom markers | NOT STARTED | Database / UI | Local database, map overlays | 2026-12-30 | None |
@@ -68,13 +68,13 @@ Documentation `COMPLETED` means the files were written. It does not mean the pro
 | FEAT-013 | Satellite imagery | NOT STARTED | Maps data | Licensed imagery | 2026-12-30 | None |
 | FEAT-014 | Terrain | NOT STARTED | Maps data | DEM package | 2026-12-30 | None |
 | FEAT-015 | 3D buildings | NOT STARTED | Maps / UI | Building data, device performance | 2026-12-30 | None |
-| FEAT-016 | Download management | NOT STARTED | Maps data | FEAT-005 | 2026-12-30 | None |
+| FEAT-016 | Download management | TESTING | Maps data | FEAT-005 | 2026-12-31 | Settings lists installed packages, size, delete, and display toggles for labels and marketplaces |
 | FEAT-017 | Journey recording | NOT STARTED | GPS / Database | FEAT-004 | 2026-12-30 | None |
 | FEAT-018 | Reverse geocoding | NOT STARTED | Search | Search index | 2026-12-30 | None |
 | FEAT-019 | Coordinate search | NOT STARTED | Search | Map camera | 2026-12-30 | None |
 | FEAT-020 | Offline and GPS status | IN PROGRESS | UI | Package and location state | 2026-12-30 | Spike shows package and location messages; full status UI is incomplete |
 | FEAT-021 | Map attribution | TESTING | Maps / UI | License metadata | 2026-12-30 | Spike screen shows `© OpenMapTiles © OpenStreetMap contributors` |
-| FEAT-022 | Region catalog | NOT STARTED | Maps data | Package metadata | 2026-12-30 | None |
+| FEAT-022 | Region catalog | TESTING | Maps data | Package metadata | 2026-12-31 | Local `catalog.json` lists Islamabad streets, labels, and marketplaces with measured sizes |
 | FEAT-023 | Voice guidance | NOT STARTED | Navigation | FEAT-010 | 2026-12-30 | None |
 
 ## 5. Phase 1 spike evidence
@@ -90,6 +90,18 @@ Recorded on 2026-12-30:
 - A fresh emulator GNSS update was not observed. A physical Android device was not used.
 - Development-build JavaScript still loads from Metro, so a cold start in airplane mode was not proven.
 - Glyphs and street labels are not part of this spike style.
+
+## 5.1 Local download spike evidence
+
+Recorded on 2026-12-31:
+
+- `npx tsc --noEmit` passed.
+- `npm run catalog:build` wrote Islamabad street tiles at 7,213,056 bytes, Noto Sans glyphs at 34,571,136 bytes across 256 files, and 83 marketplace features at 33,114 bytes.
+- The Android development build was rebuilt after adding `expo-file-system`.
+- Settings downloaded all three packages from `http://127.0.0.1:8090` after `adb reverse tcp:8090 tcp:8090`. Direct emulator access to `10.0.2.2:8090` timed out on this host.
+- After download, the map showed place labels, street names, and marketplace markers such as Sunday Market and Faisal Market.
+- Show location then displayed `Lat 33.684398 · Lon 73.047898 · ±100 m`.
+- Download resume, a production catalog host, and a physical-device install were not tested.
 
 ## 6. Hello World evidence
 
@@ -110,7 +122,7 @@ Recorded on 2026-12-30:
 |---|---|
 | Phase 0 Documentation and architecture | IN PROGRESS |
 | Phase 1 Offline map foundation | IN PROGRESS |
-| Phase 2 Downloadable maps | NOT STARTED |
+| Phase 2 Downloadable maps | IN PROGRESS |
 | Phase 3 Location and search | NOT STARTED |
 | Phase 4 Navigation | NOT STARTED |
 | Phase 5 Advanced mapping | NOT STARTED |

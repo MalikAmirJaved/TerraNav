@@ -2,8 +2,8 @@
 
 **Document ID:** DOC-12  
 **Audience:** Mobile developers, reviewers  
-**Last updated:** 2026-12-30  
-**Status:** Phase 1 spike folders exist. The full feature tree below is still planned.
+**Last updated:** 2026-12-31  
+**Status:** Phase 1 spike folders exist, plus Settings, downloads, and a local package registry. The full feature tree below is still planned.
 
 Related: [Architecture](05-SYSTEM-ARCHITECTURE.md) · [Technology](04-TECHNOLOGY-STACK.md) · [Contracts](20-API-AND-DATA-CONTRACTS.md) · [Agent rules](21-AGENT-OPERATING-RULES.md)
 
@@ -11,7 +11,7 @@ Related: [Architecture](05-SYSTEM-ARCHITECTURE.md) · [Technology](04-TECHNOLOGY
 
 ## 1. Purpose
 
-This document defines the planned React Native Expo project structure. The current spike uses `src/features/map-browse`, `src/services/map`, `src/services/location`, `src/services/packages`, and a locally generated `assets/packages/islamabad-streets.mbtiles`. That MBTiles file is gitignored and must be created with `npm run tiles:islamabad` before the map can load. Download, search, routing, and database folders have not been created.
+This document defines the planned React Native Expo project structure. The current spike uses `src/features/map-browse`, `src/features/settings`, `src/services/map`, `src/services/location`, `src/services/packages`, `src/services/downloads`, and a locally generated `assets/packages/islamabad-streets.mbtiles`. That MBTiles file is gitignored and must be created with `npm run tiles:islamabad` before the map can load. Search, routing, and database folders have not been created. The download catalog is generated locally under `catalog/` and is gitignored.
 
 ## 2. Design principles
 

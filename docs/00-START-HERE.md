@@ -39,16 +39,16 @@ Commercial online map products are useful when connected. They are a poor founda
 
 | Item | Current state |
 |---|---|
-| Project phase | Phase 1 map spike in progress |
+| Project phase | Phase 1 map spike in progress; Phase 2 local download spike started |
 | Repository contents | Documentation plus an Expo SDK 58 development-build map spike |
-| Application source code | MapLibre local MBTiles screen, location service, Uniwind chrome |
-| Expo project | Development build with MapLibre and `expo-location` |
-| Map data packages | Islamabad-area spike MBTiles generated locally and gitignored |
+| Application source code | MapLibre local MBTiles screen, location service, Settings download screen, Uniwind chrome |
+| Expo project | Development build with MapLibre, `expo-location`, and `expo-file-system` |
+| Map data packages | Islamabad-area spike MBTiles generated locally and gitignored; local download catalog generated under `catalog/` |
 | Database | Not created |
 | Tests | TypeScript check plus Android emulator map and location checks; no automated suite |
 | Release artifacts | Debug development APK only |
 
-The emulator spike is **not** Phase 1 completion. Physical-device GNSS in airplane mode is still required.
+The emulator spike is **not** Phase 1 completion. Physical-device GNSS in airplane mode is still required. The Settings download flow is a local catalog spike, not a production package host.
 
 See [18-IMPLEMENTATION-STATUS.md](18-IMPLEMENTATION-STATUS.md).
 
@@ -190,14 +190,16 @@ Additional rules:
 
 ## 10. Current implementation status
 
-As of 2026-12-30:
+As of 2026-12-31:
 
 - Phase 0 documentation files have been written and still need full owner review.
 - Tailwind CSS v4 and Uniwind are wired through `global.css` and `metro.config.js`.
 - HeroUI Native is not installed.
 - An Android development build with MapLibre React Native 11.5.2 rendered a local Islamabad MBTiles package on an API 37 emulator.
 - The spike package measured 7,213,056 bytes.
-- Emulator location showed a labelled last-known coordinate. A fresh physical-device GNSS fix was not recorded.
+- Settings can download that street package, Noto Sans glyphs, and an Islamabad marketplace GeoJSON file from a local catalog server.
+- After those downloads, the emulator map showed place names, street names, and marketplace markers.
+- Emulator location showed `Lat 33.684398 · Lon 73.047898 · ±100 m`. A fresh physical-device GNSS fix was not recorded.
 - No routing, search, or satellite provider has been accepted.
 - ADR-016 is `ACCEPTED`. Other ADRs remain `PROPOSED`.
 
